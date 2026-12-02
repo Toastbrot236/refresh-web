@@ -1,4 +1,4 @@
-import { Component, Input, TemplateRef, ViewChild, ChangeDetectionStrategy } from "@angular/core";
+import { Component, Input, TemplateRef, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef } from "@angular/core";
 import { BannerService } from "../../../banners/banner.service";
 import { Level } from "../../../api/types/levels/level";
 import { ExtendedUser } from "../../../api/types/users/extended-user";
@@ -114,7 +114,7 @@ export class FancyHeaderLevelButtonsComponent {
     levelTitleSlug: string = "title";
 
     constructor(private client: ClientService, private bannerService: BannerService, 
-                protected router: Router, private slug: SlugPipe) {}
+                protected router: Router, private slug: SlugPipe, protected cd: ChangeDetectorRef) {}
 
     ngAfterViewInit() {
         const isPublisher: boolean = this.level.publisher != null && this.level.publisher.userId == this.ownUser.userId;
@@ -145,38 +145,44 @@ export class FancyHeaderLevelButtonsComponent {
         }
 
         this.buttonsInitialized = true;
+        this.cd.detectChanges();
     }
 
-    async playNowButtonClick() {
+    playNowButtonClick() {
         this.client.setLevelAsOverride(this.level.levelId).subscribe(_ => {
             this.bannerService.success("Check your game!", "In LBP, head to 'Lucky Dip' (or any category) and '" + this.level.title + "' will show up!");
+            this.cd.detectChanges();
         });
     }
     
-    async queueButtonClick() {
+    queueButtonClick() {
         if (this.relations.isQueued) {
             this.client.setLevelAsDequeued(this.level.levelId).subscribe(_ => {
                 this.relations.isQueued = false;
+                this.cd.detectChanges();
             });
         }
         else {
             this.client.setLevelAsQueued(this.level.levelId).subscribe(_ => {
                 this.relations.isQueued = true;
+                this.cd.detectChanges();
             });
         }
     }
 
-    async heartButtonClick() {
+    heartButtonClick() {
         if (this.relations.isHearted) {
             this.client.setLevelAsUnhearted(this.level.levelId).subscribe(_ => {
                 this.relations.isHearted = false;
                 this.level.hearts--;
+                this.cd.detectChanges();
             });
         }
         else {
             this.client.setLevelAsHearted(this.level.levelId).subscribe(_ => {
                 this.relations.isHearted = true;
                 this.level.hearts++;
+                this.cd.detectChanges();
             });
         }
     }
