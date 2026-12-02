@@ -19,6 +19,7 @@ import { areGameVersionsCompatible } from "../../../helpers/game-versioning";
 import { UserRoles } from "../../../api/types/users/user-roles";
 import { Router } from "@angular/router";
 import { SlugPipe } from "../../../pipes/slug.pipe";
+import { BehaviorSubject } from "rxjs";
 
 @Component({
     selector: 'app-fancy-header-level-buttons',
@@ -103,6 +104,10 @@ export class FancyHeaderLevelButtonsComponent {
     @Input({required: true}) public ownUser: ExtendedUser = undefined!;
     @Input({required: true}) public relations: LevelRelations = undefined!;
 
+    // Make parent refresh DOM instead of doing it ourselves, otherwise level stats will be updated
+    // to the state before our last action for some stupid reason.
+    @Input() public onAction: BehaviorSubject<null> = new BehaviorSubject<null>(null);
+
     @ViewChild('playNowButtonTemplate') playNowButtonTemplateRef!: TemplateRef<any>;
     @ViewChild('queueButtonTemplate') queueButtonTemplateRef!: TemplateRef<any>;
     @ViewChild('heartButtonTemplate') heartButtonTemplateRef!: TemplateRef<any>;
@@ -145,13 +150,13 @@ export class FancyHeaderLevelButtonsComponent {
         }
 
         this.buttonsInitialized = true;
-        this.cd.detectChanges();
+        this.cd.detectChanges(); // No action has happened, so just refresh ourselves and nothing else
     }
 
     playNowButtonClick() {
         this.client.setLevelAsOverride(this.level.levelId).subscribe(_ => {
             this.bannerService.success("Check your game!", "In LBP, head to 'Lucky Dip' (or any category) and '" + this.level.title + "' will show up!");
-            this.cd.detectChanges();
+                this.onAction.next(null);
         });
     }
     
@@ -159,13 +164,13 @@ export class FancyHeaderLevelButtonsComponent {
         if (this.relations.isQueued) {
             this.client.setLevelAsDequeued(this.level.levelId).subscribe(_ => {
                 this.relations.isQueued = false;
-                this.cd.detectChanges();
+                this.onAction.next(null);
             });
         }
         else {
             this.client.setLevelAsQueued(this.level.levelId).subscribe(_ => {
                 this.relations.isQueued = true;
-                this.cd.detectChanges();
+                this.onAction.next(null);
             });
         }
     }
@@ -175,14 +180,14 @@ export class FancyHeaderLevelButtonsComponent {
             this.client.setLevelAsUnhearted(this.level.levelId).subscribe(_ => {
                 this.relations.isHearted = false;
                 this.level.hearts--;
-                this.cd.detectChanges();
+                this.onAction.next(null);
             });
         }
         else {
             this.client.setLevelAsHearted(this.level.levelId).subscribe(_ => {
                 this.relations.isHearted = true;
                 this.level.hearts++;
-                this.cd.detectChanges();
+                this.onAction.next(null);
             });
         }
     }

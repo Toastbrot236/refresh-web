@@ -29,12 +29,10 @@ import { OriginalPublisherRouterLink } from "../../components/ui/text/links/orig
 import { LargerLabelComponent } from "../../components/ui/info/larger-label.component";
 import { TooltipComponent } from "../../components/ui/text/tooltip.component";
 import { ScoreTypePipe } from '../../pipes/score-type.pipe';
-import { LevelType } from '../../api/types/levels/level-type';
-import { Score } from '../../api/types/levels/score';
 import { BannerService } from '../../banners/banner.service';
 import { RefreshApiError } from '../../api/refresh-api-error';
-import { FieldTree, form, FormField } from '@angular/forms/signals';
 import { LevelLeaderboardComponent } from '../level-leaderboard/level-leaderboard.component';
+import { BehaviorSubject } from 'rxjs';
 
 interface ScoreFilterFormInput {
   scoreType: number,
@@ -78,6 +76,7 @@ export class LevelComponent {
   protected isMobile: boolean = false;
   protected ownUser: ExtendedUser | undefined;
   protected relations: LevelRelations | undefined;
+  protected onButtonAction: BehaviorSubject<null> = new BehaviorSubject<null>(null);
 
   constructor(private embed: EmbedService, private client: ClientService, private slug: SlugPipe, protected scoreTypePipe: ScoreTypePipe,
               route: ActivatedRoute, protected layout: LayoutService, private auth: AuthenticationService,
@@ -106,6 +105,12 @@ export class LevelComponent {
     });
 
     this.layout.isMobile.subscribe(v => this.isMobile = v);
+  }
+
+  ngOnInit() {
+    this.onButtonAction.subscribe(_ => {
+      this.cd.detectChanges();
+    });
   }
 
   setDataFromLevel(data: Level) {
