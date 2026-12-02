@@ -23,6 +23,7 @@ import { ContentVisibility } from "../../../api/types/content-visibility";
 import { RouterLinkComponent } from "../../../components/ui/text/links/router-link.component";
 import { FieldTree, form, maxLength } from "@angular/forms/signals";
 import { RadioButtonGroupComponent } from "../../../components/ui/form/radio-button-group.component";
+import { ContentVisibilityPipe } from "../../../pipes/content-visibility.pipe";
 
 interface MetadataFormInput {
     description: string,
@@ -52,6 +53,9 @@ interface MetadataFormInput {
     RouterLinkComponent,
     RadioButtonGroupComponent
 ],
+    providers: [
+        ContentVisibilityPipe,
+    ],
     templateUrl: './user-profile-settings.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styles: ``
@@ -82,7 +86,7 @@ export class UserProfileSettingsComponent {
     protected isMobile: boolean = false;
 
     constructor(private client: ClientService, private auth: AuthenticationService, protected layout: LayoutService, 
-        private bannerService: BannerService, protected cd: ChangeDetectorRef) 
+        private bannerService: BannerService, protected cd: ChangeDetectorRef, protected visibilityPipe: ContentVisibilityPipe) 
     {
         this.layout.isMobile.subscribe(v => this.isMobile = v);
     }
