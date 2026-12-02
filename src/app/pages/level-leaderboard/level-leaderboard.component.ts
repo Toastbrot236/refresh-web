@@ -1,9 +1,7 @@
 import { Component, ChangeDetectionStrategy, Input, Inject, PLATFORM_ID, signal, ChangeDetectorRef } from '@angular/core';
 import { ClientService, defaultPageSize } from '../../api/client.service';
-import { PhotoCategoryPipe } from '../../pipes/photo-category.pipe';
 import { ActivatedRoute } from '@angular/router';
 import { FieldTree, form } from '@angular/forms/signals';
-import { PhotoCategoryRoute } from '../../api/types/photos/photo-category-route';
 import { ContainerComponent } from '../../components/ui/container.component';
 import { ResponsiveGridComponent } from '../../components/ui/responsive-grid.component';
 import { BannerService } from '../../banners/banner.service';
@@ -63,7 +61,6 @@ export class LevelLeaderboardComponent {
         data: [],
         listInfo: defaultListInfo,
     };
-
     isLoading: boolean = false;
     protected readonly isBrowser: boolean;
 
@@ -151,6 +148,4 @@ export class LevelLeaderboardComponent {
         this.currentList.listInfo.nextPageIndex--;
         this.cd.detectChanges();
     }
-
-    protected readonly photoCategoryRoutes = PhotoCategoryRoute;
 }

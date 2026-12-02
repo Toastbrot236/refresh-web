@@ -1,4 +1,4 @@
-import { Component, signal } from "@angular/core";
+import { Component, signal, ChangeDetectorRef } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { faBan, faCamera, faCancel, faCheckCircle, faChevronDown, faChevronUp, faComment, faEarthAmerica, faFlag, 
     faFloppyDisk, faGavel, faListOl, faPencil, faSignOutAlt, faStar, faTrash, faUser } from "@fortawesome/free-solid-svg-icons";
@@ -115,7 +115,7 @@ export class AdminUserSettingsComponent {
     protected isMobile: boolean = false;
 
     constructor(private client: ClientService, private auth: AuthenticationService, 
-        private banner: BannerService, route: ActivatedRoute, protected layout: LayoutService, private role: RolePipe) 
+        private banner: BannerService, route: ActivatedRoute, protected layout: LayoutService, private role: RolePipe, protected cd: ChangeDetectorRef) 
     {
         this.auth.user.subscribe(ownUser => {
             if (ownUser && this.ownUser == null) {
@@ -130,6 +130,7 @@ export class AdminUserSettingsComponent {
                         if (uuid !== undefined || username !== undefined) {
                             this.client.getExtendedUserByEitherLookup(username, uuid).subscribe({
                                 error: error => {
+                                    // TODO show on page instead
                                     const apiError: RefreshApiError | undefined = error.error?.error;
                                     this.banner.error("Failed to get extended user", apiError == null ? error.message : apiError.message);
                                 },
@@ -143,6 +144,8 @@ export class AdminUserSettingsComponent {
                                             this.updateInputs(user);
                                             this.getPlanets(user.userId);
                                         }
+
+                                        this.cd.detectChanges();
                                     }
                                 }
                             });
@@ -173,6 +176,8 @@ export class AdminUserSettingsComponent {
         this.metadataForm.resetIcon().value.set(false);
         this.metadataForm.resetVitaIcon().value.set(false);
         this.metadataForm.resetBetaIcon().value.set(false);
+
+        this.cd.detectChanges();
     }
 
     protected discardChanges() {
@@ -274,6 +279,8 @@ export class AdminUserSettingsComponent {
                     areVitaPlanetsModded: false,
                     areBetaPlanetsModded: false,
                 };
+
+                this.cd.detectChanges();
             }
         });
     }
@@ -342,7 +349,9 @@ export class AdminUserSettingsComponent {
 
                 this.overrideRole(resultingRole);
                 this.resetPunishmentForm();
+
                 this.banner.success(successMessageHead, "");
+                this.cd.detectChanges();
             }
         });
     }
@@ -367,6 +376,7 @@ export class AdminUserSettingsComponent {
             next: _ => {
                 this.waitingForPunishmentResponse = false;
                 this.overrideRole(UserRoles.User);
+                this.cd.detectChanges();
                 this.banner.success("Successfully pardoned " + this.targetUser?.username, "");
             }
         });

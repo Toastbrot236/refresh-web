@@ -1,12 +1,13 @@
 import { Component, signal } from '@angular/core';
 import {faEnvelope, faKey} from '@fortawesome/free-solid-svg-icons';
 import {PageTitleComponent} from "../../../components/ui/text/page-title.component";
-import {FormComponent} from "../../../components/ui/form/form.component";
 import {TextboxComponent} from "../../../components/ui/form/textbox.component";
-import {ButtonComponent} from "../../../components/ui/form/button.component";
-import {AuthenticationService} from "../../../api/authentication.service";
 import {sha512Async} from "../../../helpers/crypto";
-import { form, FormField, required, email, FieldTree } from '@angular/forms/signals';
+import { form, required, email, FieldTree } from '@angular/forms/signals';
+import {AuthenticationService} from "../../../api/authentication.service";
+import { DividerComponent } from '../../../components/ui/divider.component';
+import { ButtonComponent } from '../../../components/ui/form/button.component';
+
 
 interface LoginFormInput {
   emailAddress: string,
@@ -17,10 +18,9 @@ interface LoginFormInput {
     selector: 'app-login',
     imports: [
         PageTitleComponent,
-        FormComponent,
         TextboxComponent,
-        ButtonComponent,
-        FormField,
+        DividerComponent,
+        ButtonComponent
     ],
     templateUrl: './login.component.html'
 })
@@ -38,9 +38,8 @@ export class LoginComponent {
   
   constructor(private auth: AuthenticationService) {}
 
-  submit(event: Event) {
+  submit() {
     console.log("Login submit() called");
-    event.preventDefault();
 
     if (this.form().valid()) {
       console.log("valid login form inputs: " + this.inputs());

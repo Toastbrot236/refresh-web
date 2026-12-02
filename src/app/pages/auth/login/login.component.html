@@ -1,15 +1,12 @@
 <app-page-title></app-page-title>
 
-<app-form (submitEvent)="submit($event)">
-    <app-textbox [icon]="faEnvelope" [formField]="form.emailAddress" placeholder="sackboy@lbp.me" ctrlName="emailAddress"
-        label="Email Address" type="email">
-    </app-textbox>
-    
-    <app-textbox [icon]="faKey" [formField]="form.passwordClear" placeholder="•••••••••" ctrlName="password" label="Password"
-        type="password">
-    </app-textbox>
+<div>
+    <app-textbox [icon]="faEnvelope" [formField]="form.emailAddress" placeholder="sackboy@lbp.me" ctrlName="emailAddress" label="Email Address" type="email" />
+    <app-textbox [icon]="faKey" [formField]="form.passwordClear" placeholder="•••••••••" ctrlName="password" label="Password" type="password" />
+
+    <app-divider />
 
     <ng-container buttons>
-        <app-button action="Log In" color="bg-primary" type="submit" [enabled]="form().valid()"></app-button>
+        <app-button action="Log In" color="bg-primary" type="submit" [enabled]="form().valid()" (click)="submit()"></app-button>
     </ng-container>
-</app-form>
+</div>

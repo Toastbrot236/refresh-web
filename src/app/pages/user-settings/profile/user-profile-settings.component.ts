@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, signal } from "@angular/core";
+import { Component, ChangeDetectorRef, signal, ChangeDetectionStrategy } from "@angular/core";
 import { ExtendedUser } from "../../../api/types/users/extended-user";
 import { AuthenticationService } from "../../../api/authentication.service";
 import { LayoutService } from "../../../services/layout.service";
@@ -82,16 +82,19 @@ export class UserProfileSettingsComponent {
     protected isMobile: boolean = false;
 
     constructor(private client: ClientService, private auth: AuthenticationService, protected layout: LayoutService, 
-        private bannerService: BannerService) 
+        private bannerService: BannerService, protected cd: ChangeDetectorRef) 
     {
+        this.layout.isMobile.subscribe(v => this.isMobile = v);
+    }
+
+    ngOnInit() {
         this.auth.user.subscribe(user => {
             if (user) {
                 this.updateInputs(user);
                 this.ownUser = user;
+                this.cd.detectChanges();
             }
         });
-
-        this.layout.isMobile.subscribe(v => this.isMobile = v);
     }
 
     protected getDescriptionIfChanged(): string | undefined {
@@ -114,6 +117,8 @@ export class UserProfileSettingsComponent {
 
         this.profileForm.levelVisibility().value.set(user.levelVisibility);
         this.profileForm.profileVisibility().value.set(user.profileVisibility);
+
+        this.cd.detectChanges();
     }
 
     uploadChanges() {
