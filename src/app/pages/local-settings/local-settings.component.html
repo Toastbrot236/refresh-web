@@ -2,10 +2,10 @@
 
 <p>This page allows you to configure local website stuff like themes, which don't require you to be signed in.</p>
 <br />
-<div class="flex flex-row gap-x-2">
-    <p>Current theme: </p>
+<div class="flex flex-row flex-wrap gap-x-2 gap-y-1">
+    <p class="text-2xl mr-2">Current theme: </p>
     <app-dropdown-radio-button-group ctrlName="currentTheme" buttonColor="bg-primary" [buttonValues]="[
             'default', 'hack', 'ultraDark', 'soundShapes', 'lighthouse', 'hotdogStand', 'vgui', 'chicago'
-        ]" [form]="form" [textPipe]="themePipe">
+        ]" [form]="form" [textPipe]="themePipe" [buttonWidth]="52" [menuWidth]="64">
     </app-dropdown-radio-button-group>
 </div>
