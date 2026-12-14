@@ -13,6 +13,8 @@ import {LayoutService} from "./services/layout.service";
 import {AsyncPipe} from "@angular/common";
 import {HeaderMobileComponent} from "./components/ui/header/mobile/header-mobile.component";
 import { FooterComponent } from "./components/ui/footer.component";
+import { ThemeService } from './services/theme.service';
+import { ClientService } from './api/client.service';
 
 const fadeLength: string = "100ms";
 
@@ -39,12 +41,32 @@ const fadeLength: string = "100ms";
     ]
 })
 export class AppComponent {
-  constructor(private title: TitleService,
-              private embed: EmbedService,
-              private auth: AuthenticationService,
-              protected layout: LayoutService,
-              protected bannerService: BannerService,
-              library: FaIconLibrary) {
-    library.addIconPacks(fas)
-  }
+    constructor(private title: TitleService,
+                private embed: EmbedService,
+                private auth: AuthenticationService,
+                private client: ClientService,
+                protected layout: LayoutService,
+                protected bannerService: BannerService,
+                protected themeService: ThemeService,
+                library: FaIconLibrary
+    ) {
+        client.getInstance().subscribe({
+            next: data => {
+                if (data != null) {
+                    embed.embedInstance(data);
+                }
+            }
+        });
+
+        library.addIconPacks(fas);
+
+        if (this.themeService.IsThemingSupported()) {
+            const theme: string | null = localStorage.getItem("theme");
+            if (theme) {
+                this.themeService.SetTheme(theme);
+            } else {
+                this.themeService.SetTheme("default");
+            }
+        }
+    }
 }
