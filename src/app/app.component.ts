@@ -69,4 +69,8 @@ export class AppComponent {
             }
         }
     }
+
+    getTheme(): string {
+        return this.themeService.GetTheme();
+    }
 }

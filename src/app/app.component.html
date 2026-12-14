@@ -1,3 +1,19 @@
+<!-- Load custom fonts for themes that require them -->
+<ng-container>
+    @if (getTheme() == 'lighthouse') {
+        <!-- Poppins -->
+        <link rel="stylesheet" as="style" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,700&subset=latin,latin-ext&display=swap">
+    }
+    @else if (getTheme() == 'hack') {
+        <!-- Ubuntu Mono -->
+        <link rel="stylesheet" as="style" href="https://fonts.googleapis.com/css?family=Ubuntu%20Mono:300,400,500,700&subset=latin,latin-ext&display=swap">
+    }
+    @else if (getTheme() == 'soundShapes') {
+        <!-- Sora -->
+        <link rel="stylesheet" as="style" href="https://fonts.googleapis.com/css?family=Sora:300,400,500,700&subset=latin,latin-ext&display=swap">
+    }
+</ng-container>
+
 <div class="flex flex-col min-h-screen">
     <div class="flex-grow">
         @if(!(layout.isMobile | async)) {
