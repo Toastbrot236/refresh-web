@@ -1,3 +1,11 @@
 <app-page-title/>
 
-<p>abc</p>
+<p>This page allows you to configure local website stuff like themes, which don't require you to be signed in.</p>
+<br />
+<div class="flex flex-row gap-x-2">
+    <p>Current theme: </p>
+    <app-dropdown-radio-button-group ctrlName="currentTheme" buttonColor="bg-primary" [buttonValues]="[
+            'default', 'hack', 'ultraDark', 'soundShapes', 'lighthouse', 'hotdogStand', 'vgui', 'chicago'
+        ]" [form]="form" [textPipe]="themePipe">
+    </app-dropdown-radio-button-group>
+</div>
