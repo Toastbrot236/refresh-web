@@ -106,6 +106,11 @@ export const routes: Routes = [
         data: {title: "Profile Settings"},
     },
     {
+        path: 'settings/website',
+        loadComponent: () => import('./pages/local-settings/local-settings.component').then(x => x.LocalSettingsComponent),
+        data: {title: "Website Settings"},
+    },
+    {
         path: 'u/:uuid/settings',
         loadComponent: () => import('./pages/user-settings/admin/admin-user-settings.component').then(x => x.AdminUserSettingsComponent),
         data: {title: "User Settings (Moderation)"},

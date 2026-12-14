@@ -100,6 +100,11 @@ export const rightNavTree: NavCategory[] = [
         defaultRoute: null,
         items: [
             {
+                name: "Website Settings",
+                icon: faTools,
+                route: "/settings/website"
+            },
+            {
                 name: "API Documentation",
                 icon: faBookOpen,
                 route: "/docs"
