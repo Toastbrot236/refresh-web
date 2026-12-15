@@ -4,20 +4,26 @@
         [isPreview]="isPreview" [entityList]="currentList"
         [errorOccurred]="errorMessage !== undefined">
 
-        <ng-container toTheRightOfTitlePreview class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
+        <ng-container toTheRightOfTitlePreview>
             <app-dropdown-radio-button-group ctrlName="scoreType" [buttonValues]="[
                     0, 1, 2, 3, 4
                 ]" [textPipe]="scoreTypePipe" [form]="filterForm">
             </app-dropdown-radio-button-group>
         </ng-container>
 
-        <ng-container toTheRightOfTitleFull class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
+        <ng-container toTheRightOfTitleFull>
             <app-level-link class="content-center" [level]="level" />
+        </ng-container>            
 
-            <app-dropdown-radio-button-group ctrlName="scoreType" [buttonValues]="[
-                    0, 1, 2, 3, 4
-                ]" [textPipe]="scoreTypePipe" [form]="filterForm">
-            </app-dropdown-radio-button-group>
+        <ng-container belowTitleFull>
+            <div class="flex flex-row flex-grow flex-wrap justify-start gap-x-2 gap-y-1">
+                <p class="text-2xl">Player mode: </p>
+
+                <app-dropdown-radio-button-group ctrlName="scoreType" [buttonValues]="[
+                        0, 1, 2, 3, 4
+                    ]" [textPipe]="scoreTypePipe" [form]="filterForm">
+                </app-dropdown-radio-button-group>
+            </div>
         </ng-container>
 
         <ng-container loadingContent>
