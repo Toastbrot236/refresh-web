@@ -30,4 +30,19 @@
             <app-user-photo-listing [isPreview]="true" />
         </app-container>
     </app-two-pane-layout>
+
+    <app-two-pane-layout>
+        <app-container class="w-full">
+            <app-user-level-scores [isPreview]="true" />
+        </app-container>
+        <app-container class="w-full">
+            <app-pane-title>
+              <a [routerLink]="'/user/' + user.userId + '/activity'">
+                  Recent Activity
+              </a>
+            </app-pane-title>
+            <app-divider></app-divider>
+            <p>TODO</p>
+        </app-container>
+    </app-two-pane-layout>
 }

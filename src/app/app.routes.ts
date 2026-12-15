@@ -101,6 +101,16 @@ export const routes: Routes = [
         data: {title: "User's Levels"}
     },
     {
+        path: 'user/:username/scores',
+        loadComponent: () => import('./pages/user-level-scores/user-level-scores.component').then(x => x.UserLevelScoresComponent),
+        data: {title: "User's Scores"}
+    },
+    {
+        path: 'u/:uuid/scores',
+        loadComponent: () => import('./pages/user-level-scores/user-level-scores.component').then(x => x.UserLevelScoresComponent),
+        data: {title: "User's Scores"}
+    },
+    {
         path: 'settings/profile',
         loadComponent: () => import('./pages/user-settings/profile/user-profile-settings.component').then(x => x.UserProfileSettingsComponent),
         data: {title: "Profile Settings"},

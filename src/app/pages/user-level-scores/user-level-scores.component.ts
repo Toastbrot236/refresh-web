@@ -1,0 +1,166 @@
+import { Component, ChangeDetectionStrategy, Input, Inject, PLATFORM_ID, signal, ChangeDetectorRef } from '@angular/core';
+import { ClientService, defaultPageSize } from '../../api/client.service';
+import { ActivatedRoute } from '@angular/router';
+import { ContainerComponent } from '../../components/ui/container.component';
+import { ResponsiveGridComponent } from '../../components/ui/responsive-grid.component';
+import { BannerService } from '../../banners/banner.service';
+import { RefreshApiError } from '../../api/refresh-api-error';
+import { EntityListComponent } from '../../components/ui/lists/entity-list.component';
+import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
+import { isPlatformBrowser } from '@angular/common';
+import { ListWithData } from '../../api/list-with-data';
+import { defaultListInfo } from '../../api/refresh-api-list-info';
+import { User } from '../../api/types/users/user';
+import { Score } from '../../api/types/levels/score';
+import { LevelType } from '../../api/types/levels/level-type';
+import { ScorePreviewComponent } from '../../components/items/score-preview.component';
+import { ScoreRankPipe } from '../../pipes/score-rank.pipe';
+import { ScoreTypePipe } from '../../pipes/score-type.pipe';
+import { LevelLinkComponent } from '../../components/ui/text/links/level-link.component';
+import { InfiniteScrollerComponent } from '../../components/ui/infinite-scroller.component';
+import { FormControl, FormGroup } from '@angular/forms';
+import { DividerComponent } from '../../components/ui/divider.component';
+import { UserLinkComponent } from '../../components/ui/text/links/user-link.component';
+
+@Component({
+    selector: 'app-user-level-scores',
+    imports: [
+    ContainerComponent,
+    ResponsiveGridComponent,
+    EntityListComponent,
+    DropdownRadioButtonComponent,
+    ScorePreviewComponent,
+    InfiniteScrollerComponent,
+    DividerComponent,
+    UserLinkComponent
+],
+    providers: [
+        ScoreRankPipe,
+        ScoreTypePipe
+    ],
+    templateUrl: './user-level-scores.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: ``
+})
+
+// This component has inputs because it's intended to also be usable as a component
+// on the level info page for the leaderboard preview.
+export class UserLevelScoresComponent {
+    @Input() isPreview: boolean = false;
+    user: User = null!;
+
+    filterForm = new FormGroup({
+        minRank: new FormControl(1),
+        maxRank: new FormControl(3),
+    });
+
+    currentList: ListWithData<Score> = {
+        data: [],
+        listInfo: defaultListInfo,
+    };
+    currentScoreType: number | undefined; // avoid double requests
+    currentMinRank: number | undefined; // avoid double requests
+    currentMaxRank: number | undefined; // avoid double requests
+
+    errorMessage: string | undefined;
+    isLoading: boolean = false;
+    totalLoads: number = 0;
+    protected readonly isBrowser: boolean;
+
+    constructor(protected client: ClientService,
+        protected banner: BannerService, protected route: ActivatedRoute, @Inject(PLATFORM_ID) platformId: Object,
+        protected scoreRankPipe: ScoreRankPipe, protected scoreTypePipe: ScoreTypePipe, protected cd: ChangeDetectorRef
+    ) {
+        this.isBrowser = isPlatformBrowser(platformId);
+    }
+
+    ngOnInit() {
+        this.route.params.subscribe(params => {
+            const username: string | undefined = params['username'];
+            const uuid: string | undefined = params['uuid'];
+
+            if (username || uuid) {
+                this.client.getUserByEitherLookup(username, uuid).subscribe({
+                    error: error => {
+                        const apiError: RefreshApiError | undefined = error.error?.error;
+                        this.errorMessage = apiError == null ? error.message : apiError.message;
+                    },
+                    next: user => {
+                        this.user = user;
+                        this.initList();
+                        this.cd.detectChanges();
+
+                        this.filterForm.controls.minRank.valueChanges.subscribe(value => {
+                            // TODO find proper fix for duplicate emits
+                            if (value !== null && value !== this.currentMinRank) {
+                                this.currentMinRank = value;
+                                this.initList();
+                            }
+                        });
+
+                        this.filterForm.controls.maxRank.valueChanges.subscribe(value => {
+                            // TODO find proper fix for duplicate emits
+                            if (value !== null && value !== this.currentMaxRank) {
+                                this.currentMaxRank = value;
+                                this.initList();
+                            }
+                        });
+                    }
+                });
+            }
+        });
+    }
+
+    initList() {
+        this.currentList = {
+            data: [],
+            listInfo: defaultListInfo,
+        };
+        this.loadNextPage();
+        this.totalLoads = 1;
+        this.cd.detectChanges();
+    }
+
+    loadNextPage() {
+        if (!this.user) return;
+
+        const minRank: number = this.filterForm.controls.minRank.getRawValue()!;
+        const maxRank: number = this.filterForm.controls.maxRank.getRawValue()!;
+
+        let count: number = this.isPreview ? 10 : defaultPageSize;
+        let skip: number = this.isPreview ? 0 : this.currentList.listInfo.nextPageIndex;
+        this.isLoading = true;
+        
+        // TODO re-implement caching, but in ClientService instead to make it easier to manage + more effective
+        this.client.getScoresByUser(this.user.userId, skip, count, {"minRank": minRank, "maxRank": maxRank}).subscribe({
+            error: error => {
+                const apiError: RefreshApiError | undefined = error.error?.error;
+                this.errorMessage = apiError == null ? error.message : apiError.message;
+                
+                this.isLoading = false;
+                this.cd.detectChanges();
+            },
+            next: page => {
+                this.currentList.data = this.currentList.data.concat(page.data);
+                this.currentList.listInfo = page.listInfo;
+                
+                this.isLoading = false;
+                this.cd.detectChanges();
+            }
+        });
+    }
+    
+    removeScore(uuid: string) {
+        // Remove from current list by creating a new list, and then only copying the items
+        // whose ID doesn't match the deleted one.
+        let newCurrentList: Score[] = [];
+        for (let score of this.currentList.data) {
+            if (score.scoreId !== uuid) newCurrentList.push(score);
+        }
+
+        this.currentList.data = newCurrentList;
+        this.currentList.listInfo.totalItems--;
+        this.currentList.listInfo.nextPageIndex--;
+        this.cd.detectChanges();
+    }
+}

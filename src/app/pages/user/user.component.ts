@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import {User} from "../../api/types/users/user";
 import {ClientService} from "../../api/client.service";
-import { ActivatedRoute } from "@angular/router";
+import { ActivatedRoute, RouterLink } from "@angular/router";
 import {DefaultPipe} from "../../pipes/default.pipe";
 import { AsyncPipe } from "@angular/common";
 import {UserAvatarComponent} from "../../components/ui/photos/user-avatar.component";
@@ -21,6 +21,9 @@ import { UserRoleComponent } from "../../components/ui/info/user-role.component"
 import { PhotoCategoryPipe } from '../../pipes/photo-category.pipe';
 import { UserLevelListingComponent } from '../user-level-listing/user-level-listing.component';
 import { UserPhotoListingComponent } from '../user-photo-listing/user-photo-listing.component';
+import { UserLevelScoresComponent } from '../user-level-scores/user-level-scores.component';
+import { DividerComponent } from '../../components/ui/divider.component';
+import { PaneTitleComponent } from '../../components/ui/text/pane-title.component';
 
 @Component({
     selector: 'app-user',
@@ -38,6 +41,10 @@ import { UserPhotoListingComponent } from '../user-photo-listing/user-photo-list
     UserRoleComponent,
     UserLevelListingComponent,
     UserPhotoListingComponent,
+    UserLevelScoresComponent,
+    DividerComponent,
+    PaneTitleComponent,
+    RouterLink
 ],
     templateUrl: './user.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,

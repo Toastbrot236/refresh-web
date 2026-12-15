@@ -99,6 +99,10 @@ export class ClientService extends ApiImplementation {
     return this.http.get<ListWithData<Score>>(`/scores/${id}/${scoreType}`, {params: this.setPageQuery(params, skip, count)});
   }
   
+  getScoresByUser(uuid: string, skip: number, count: number = defaultPageSize, params: Params | null = null) {
+    return this.http.get<ListWithData<Score>>(`/users/uuid/${uuid}/scores`, {params: this.setPageQuery(params, skip, count)});
+  }
+  
   private getUser(route: string, cacheLookup: (value: User, index: number, obj: User[]) => boolean): Observable<User> {
     const existingUser: User | undefined = this.usersCache.find(cacheLookup);
     if (existingUser) {
