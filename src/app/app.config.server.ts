@@ -1,13 +1,15 @@
 import { provideServerRendering } from '@angular/ssr';
 import { mergeApplicationConfig, ApplicationConfig } from '@angular/core';
-import { appConfig } from './app.config';
+import { appConfig, useInterceptor } from './app.config';
 import {provideHttpClient, withFetch} from "@angular/common/http";
 import {applyShims} from "./helpers/server-shims";
+import { IPForwardInterceptor } from './api/interceptors/ip-forward.interceptor';
 
 const serverConfig: ApplicationConfig = {
   providers: [
     provideServerRendering(),
     provideHttpClient(withFetch()),
+    useInterceptor(IPForwardInterceptor),
   ]
 };
 
