@@ -1,4 +1,4 @@
-import {Component, ChangeDetectionStrategy} from '@angular/core';
+import {Component, ChangeDetectionStrategy, TransferState, makeStateKey} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import {HeaderComponent} from "./components/ui/header/header.component";
 import {TitleService} from "./services/title.service";
@@ -13,6 +13,7 @@ import {LayoutService} from "./services/layout.service";
 import {AsyncPipe} from "@angular/common";
 import {HeaderMobileComponent} from "./components/ui/header/mobile/header-mobile.component";
 import { FooterComponent } from "./components/ui/footer.component";
+import { overwriteRefreshUrl } from './helpers/data-fetching';
 
 const fadeLength: string = "100ms";
 
@@ -39,12 +40,24 @@ const fadeLength: string = "100ms";
     ]
 })
 export class AppComponent {
-  constructor(private title: TitleService,
-              private embed: EmbedService,
-              private auth: AuthenticationService,
-              protected layout: LayoutService,
-              protected bannerService: BannerService,
-              library: FaIconLibrary) {
-    library.addIconPacks(fas)
-  }
+    STATE_KEY = makeStateKey<string>('REFRESH_APIV3_BASE_URL');
+    RefreshUrlBase: string | undefined;
+
+    constructor(private title: TitleService,
+                private embed: EmbedService,
+                private auth: AuthenticationService,
+                protected layout: LayoutService,
+                protected bannerService: BannerService,
+                library: FaIconLibrary,
+                protected transferState: TransferState
+    ) {
+        library.addIconPacks(fas)
+    }
+
+    ngOnInit(): void {
+        const receivedUrl: string = this.transferState.get<any>(this.STATE_KEY, "");
+        console.log("State key REFRESH_APIV3_BASE_URL: '" + this.RefreshUrlBase + "'");
+
+        overwriteRefreshUrl(receivedUrl);
+    }
 }

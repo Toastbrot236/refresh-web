@@ -10,6 +10,7 @@ import {IMAGE_LOADER} from "@angular/common";
 import {loadImage} from "./helpers/data-fetching";
 import {ApiTokenInterceptor} from "./api/interceptors/api-token.interceptor";
 import {provideAnimationsAsync} from "@angular/platform-browser/animations/async";
+import { ReceiveApiUrlInterceptor } from './api/interceptors/receive-api-url.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -24,6 +25,7 @@ export const appConfig: ApplicationConfig = {
       provide: IMAGE_LOADER,
       useValue: loadImage,
     },
+    //useInterceptor(ReceiveApiUrlInterceptor),
   ]
 };
 
