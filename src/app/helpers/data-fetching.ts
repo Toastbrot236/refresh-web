@@ -1,7 +1,20 @@
 import {ImageLoaderConfig} from "@angular/common";
 
-export function getApiBaseUrl(): string {
-    return "https://lbp.littlebigrefresh.com/api/v3";
+let ApiBaseUrl: string | undefined;
+
+export function getApiBaseUrl() {
+    if (ApiBaseUrl) return ApiBaseUrl;
+    if (!process.env) {
+        console.error("No environment available, so we cannot read API_BASE_URL! Requests to backend Refresh server will fail!");
+        return undefined;
+    }
+
+    ApiBaseUrl = process.env['API_BASE_URL'];
+    if (!ApiBaseUrl) {
+        console.error("Environment variable API_BASE_URL is not set! Requests to backend Refresh server will fail!");
+    }
+
+    return ApiBaseUrl;
 }
 
 export function getImageLink(hash: string): string {
