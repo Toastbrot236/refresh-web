@@ -17,6 +17,8 @@ import { UserRoles } from '../../api/types/users/user-roles';
 import { ClientService } from '../../api/client.service';
 import { RefreshApiError } from '../../api/refresh-api-error';
 import { BannerService } from '../../banners/banner.service';
+import { LevelRouterLinkComponent } from '../ui/text/links/level-router-link.component';
+import { LevelLinkComponent } from '../ui/text/links/level-link.component';
 
 @Component({
     selector: 'app-score-preview',
@@ -29,7 +31,9 @@ import { BannerService } from '../../banners/banner.service';
     GamePipe,
     PlatformPipe,
     ConfirmationDialogComponent,
-    ButtonComponent
+    ButtonComponent,
+    LevelRouterLinkComponent,
+    LevelLinkComponent
 ],
     providers: [
         GamePipe,
@@ -51,12 +55,22 @@ import { BannerService } from '../../banners/banner.service';
         </div>
         
         <span class="text-sm">
-          Achieved by
-          <app-user-link [user]="score.publisher" class="font-bold"></app-user-link>
+          Achieved 
+          @if (showPublisher) {
+            by <app-user-link [user]="score.publisher" class="font-bold"></app-user-link>
+          }
+
           <app-date [date]="score.scoreSubmitted" class="ml-2"></app-date>
           in <span class="font-bold">{{ score.game | game: isMobile }}</span>
           on <span class="font-bold">{{ score.platform | platform }}</span>
+          in {{ score.scoreType }}-Player mode
         </span>
+        @if (showLevel) {
+          <p>
+            in <app-level-link [level]="score.level" />
+          </p>
+        }
+
         @if (playersExcludingPublisher.length > 0) {
           <div class="flex flex-row flex-wrap gap-x-1 text-sm text-secondary pb-1">
             starring
@@ -78,6 +92,8 @@ import { BannerService } from '../../banners/banner.service';
 })
 export class ScorePreviewComponent {
   @Input({required: true}) score: Score = null!;
+  @Input() showLevel: boolean = true;
+  @Input() showPublisher: boolean = true;
   @Output() deleted = new EventEmitter;
 
   protected playersExcludingPublisher: User[] = [];
@@ -104,7 +120,7 @@ export class ScorePreviewComponent {
   ngOnInit() {
     this.playersExcludingPublisher = [];
     this.score.players.forEach(player => {
-      if (player.userId !== this.score.publisher.userId)
+      //if (player.userId !== this.score.publisher.userId)
         this.playersExcludingPublisher.push(player);
     });
 
@@ -140,7 +156,7 @@ export class ScorePreviewComponent {
       case 3:
         return "text-rank-bronze font-bold";
       default:
-        if(this.ownUser != null && this.score.players[0].userId == this.ownUser?.userId)
+        if(this.ownUser != null && this.score.publisher.userId == this.ownUser.userId)
           return "text-rank-own font-medium";
         return "text-rank-other";
     }
