@@ -12,15 +12,17 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from "@angular/common";
 import {defaultPageSize} from "../../api/client.service";
-import { ListWithData } from '../../api/list-with-data';
+import { defaultListWithData, ListWithData } from '../../api/list-with-data';
 import { Observable } from 'rxjs';
 import { RefreshApiError } from '../../api/refresh-api-error';
+import { ButtonComponent } from './form/button.component';
+import { faRefresh } from '@fortawesome/free-solid-svg-icons';
 
 const debug: boolean = isDevMode() && false;
 
 @Component({
     selector: 'app-infinite-scroller',
-    imports: [],
+    imports: [ButtonComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
       @if (isLoading) {
@@ -30,7 +32,10 @@ const debug: boolean = isDevMode() && false;
         <p class="text-gentle">{{ endReached }}</p>
       }
       @else if (downloadErrorMessage) {
-        <p class="text-emphasized-primary">{{downloadErrorTitle}}: {{ downloadErrorMessage }}</p>
+        <div>
+          <p class="text-emphasized-primary">{{downloadErrorTitle}}: {{ downloadErrorMessage }}</p>
+          <app-button text="Retry" [icon]="faRefresh" color="bg-primary" (click)="retryLoadFromError()" />
+        </div>
       }
 
       @if (debug) {
@@ -58,7 +63,9 @@ export class InfiniteScrollerComponent<TData> implements AfterViewInit {
   @Output() onDownloadError = new EventEmitter<string>; // pass error message
 
   @Input() pageSize: number = defaultPageSize;
-  @Input({required: true}) isLoading: boolean = false;
+  @Input() isLoading: boolean = false;
+
+  @Input() reset = new EventEmitter;
 
   nextPageIndex: number = this.pageSize + 1;
   totalItems: number = 0;
@@ -82,6 +89,7 @@ export class InfiniteScrollerComponent<TData> implements AfterViewInit {
   }
 
   @Input() apiDownloadCall: Observable<ListWithData<TData>> | undefined;
+  @Input() parentCD: ChangeDetectorRef | undefined;
 
   retryLoadFromError(): void {
     if(this.isLoading) return;
@@ -98,6 +106,7 @@ export class InfiniteScrollerComponent<TData> implements AfterViewInit {
     if(this.downloadErrorMessage) return;
 
     this.isLoading = true;
+    this.cd.detectChanges();
     this.onLoadData.emit(); // inform parent we're downloading data
 
     // Handle downloads ourselves if wanted (optional until activity responses start including listInfo objects,
@@ -123,6 +132,7 @@ export class InfiniteScrollerComponent<TData> implements AfterViewInit {
           this.endReached = response.listInfo.nextPageIndex <= 0 || this.items.length >= this.totalItems;
           this.isLoading = false;
           this.cd.detectChanges();
+          this.parentCD?.detectChanges(); // incase list changed
         }
       });
     }
@@ -144,7 +154,16 @@ export class InfiniteScrollerComponent<TData> implements AfterViewInit {
     }, config)
 
     observer.observe(element);
+
+    // Allow parent to reset our state
+    this.reset.subscribe(_ => {
+      this.list = defaultListWithData;
+      this.endReached = false;
+      this.cd.detectChanges();
+      this.parentCD?.detectChanges();
+    });
   }
 
   protected readonly debug: boolean = debug;
+  protected readonly faRefresh = faRefresh;
 }
