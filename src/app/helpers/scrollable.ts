@@ -1,7 +1,7 @@
-import {RefreshApiListInfo} from "../api/refresh-api-list-info";
+import { ListWithData } from "../api/list-with-data";
 
-export interface Scrollable {
+export interface Scrollable<TData> {
     isLoading: boolean;
-    listInfo: RefreshApiListInfo;
+    scrolledList: ListWithData<TData>;
     loadData(): void;
 }
