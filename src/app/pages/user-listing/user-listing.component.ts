@@ -1,4 +1,4 @@
-import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, EventEmitter} from '@angular/core';
 import {UserCategory} from "../../api/types/categories/user-category";
 import {ClientService, defaultPageSize} from "../../api/client.service";
 import {ActivatedRoute, Params} from "@angular/router";
@@ -12,6 +12,7 @@ import {defaultListInfo, RefreshApiListInfo} from "../../api/refresh-api-list-in
 import {InfiniteScrollerComponent} from "../../components/ui/infinite-scroller.component";
 import {EmbedService} from "../../services/embed.service";
 import { defaultListWithData, ListWithData } from '../../api/list-with-data';
+import { Observable } from 'rxjs';
 
 @Component({
     selector: 'app-user-listing',
@@ -25,12 +26,16 @@ import { defaultListWithData, ListWithData } from '../../api/list-with-data';
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './user-listing.component.html'
 })
-export class UserListingComponent implements OnInit, Scrollable<User> {
+export class UserListingComponent implements OnInit {
   category: UserCategory | null | undefined = undefined;
-  scrolledList: ListWithData<User> = defaultListWithData;
+  users: ListWithData<User> = defaultListWithData;
+  isLoading: boolean = true;
+  resetListScroller = new EventEmitter;
 
-  isLoading: boolean = false;
   private queryParams: Params = {};
+
+  apiDownloadCall: Observable<ListWithData<User>> = this.client.getUsersInCategory(
+    this.category!.apiRoute, this.users.listInfo.nextPageIndex, defaultPageSize, this.queryParams);
 
   constructor(private client: ClientService, private embed: EmbedService, private route: ActivatedRoute, protected cd: ChangeDetectorRef) {
     // Start requesting category information immediately.
@@ -55,6 +60,7 @@ export class UserListingComponent implements OnInit, Scrollable<User> {
 
   setCategoryByRoute(route: string) {
     // clear out any bad state left by previous pages
+    this.isLoading = true;
     this.reset();
 
     this.client.getUserCategories().subscribe(list => {
@@ -69,29 +75,17 @@ export class UserListingComponent implements OnInit, Scrollable<User> {
         this.category = null;
 
       if(this.category) {
-        this.loadData();
-        this.embed.embedUserCategory(this.category)
+        this.embed.embedUserCategory(this.category);
+        this.isLoading = false;
+
+        this.cd.detectChanges(); // Now get scroller to load
       } else {
         console.warn("No category found for route " + route)
       }
     });
   }
 
-  loadData(): void {
-    if(!this.category) return;
-
-    this.isLoading = true;
-    this.client.getUsersInCategory(this.category.apiRoute, this.scrolledList.listInfo.nextPageIndex, defaultPageSize, this.queryParams).subscribe(list => {
-      this.isLoading = false;
-
-      this.scrolledList.data = this.scrolledList.data.concat(list.data);
-      this.scrolledList.listInfo = list.listInfo;
-      this.cd.detectChanges();
-    });
-  }
-
   reset(): void {
-    this.scrolledList = defaultListWithData;
-    this.isLoading = false;
+    this.resetListScroller.emit();
   }
 }

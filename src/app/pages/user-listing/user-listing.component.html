@@ -1,16 +1,16 @@
 @if (category) {
     <app-page-title [title]="category.name" [icon]="category.fontAwesomeIcon"></app-page-title>
     <p>{{category.description}}</p>
-    @if (scrolledList) {
+    @if (users) {
         <app-responsive-grid>
-            @for (user of this.scrolledList.data; track user.userId) {
+            @for (user of this.users.data; track user.userId) {
                 <app-container [tight]="true">
                     <app-user-preview [user]="user"></app-user-preview>
                 </app-container>
             }
         </app-responsive-grid>
     }
-    <app-infinite-scroller [isLoading]="this.isLoading" [list]="this.scrolledList" (onLoadData)="onLoadData()" />
+    <app-infinite-scroller [list]="this.users" [apiDownloadCall]="apiDownloadCall" [isLoading]="isLoading" [reset]="resetListScroller" [parentCD]="cd" />
 }
 
 @if (category == null) {
