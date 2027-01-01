@@ -12,6 +12,7 @@ import {
 import { isPlatformBrowser } from "@angular/common";
 import {defaultPageSize} from "../../api/client.service";
 import {RefreshApiListInfo} from "../../api/refresh-api-list-info";
+import { ListWithData } from '../../api/list-with-data';
 
 const debug: boolean = isDevMode() && false;
 
@@ -23,8 +24,9 @@ const debug: boolean = isDevMode() && false;
     @if (debug) {
       <div>
         <p>next page index: {{this.nextPageIndex}}</p>
-        <p>total: {{this.total}}</p>
-        <p>loading: {{this.isLoading}} (total loads: {{this.totalLoads}})</p>
+        <p>total items: {{this.totalItems}}</p>
+        <p>downloaded items: {{this.items.length}}</p>
+        <p>loading: {{this.isLoading}}</p>
       </div>
     }
     `
@@ -43,23 +45,27 @@ export class InfiniteScrollerComponent implements AfterViewInit {
   @Input({required: true}) isLoading: boolean = false;
 
   nextPageIndex: number = this.pageSize + 1;
-  total: number = 0;
-  @Input() totalLoads: number = 0;
-  @Output() incrementLoads = new EventEmitter;
+  totalItems: number = 0;
+  items: any[] = [];
 
-  @Input({required: true}) set listInfo(listInfo: RefreshApiListInfo) {
-    if(!listInfo) return;
-    this.nextPageIndex = listInfo.nextPageIndex;
-    this.total = listInfo.totalItems;
+  @Input({required: true}) set list(list: ListWithData<any>) {
+    if(!list) return;
+
+    this.nextPageIndex = list.listInfo.nextPageIndex;
+    this.totalItems = list.listInfo.totalItems;
+    this.items = list.data;
   }
 
   triggerLoad(): void {
     if(this.isLoading) return;
-    if(this.totalLoads > 0 && this.nextPageIndex < 1) return;
+
+    // Got at least one item but nextPageIndex isn't set? Assume there are no more pages.
+    if(this.items.length > 0 && this.nextPageIndex < 1) return;
+
+    // totalItems is set but we have as many items as totalItems? Assume we got all pages.
+    if(this.totalItems >= 0 && this.items.length >= this.totalItems) return;
 
     this.loadData.emit(); // tell the parent to load more data
-    this.totalLoads++;
-    this.incrementLoads.emit();
   }
 
   ngAfterViewInit(): void {
