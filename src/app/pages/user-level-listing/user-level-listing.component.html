@@ -1,4 +1,36 @@
-@if (user) {
+@if (errorMessage) {
+    <app-page-title />
+    <p>Failed to download user: {{ errorMessage }}</p>
+}
+@else if (isLoading) {
+    <app-page-title />
+    <p>Loading user...</p>
+}
+@else if (user) {
+    <app-container-header>
+        <app-page-title title="Levels " />
+
+        <app-dropdown-radio-button-group ctrlName="levelCategory" [buttonValues]="[
+                levelCategoryRoutes.ByUser,
+                levelCategoryRoutes.HeartedByUser,
+            ]" [textPipe]="categoryPipe" [form]="filterForm">
+        </app-dropdown-radio-button-group>
+
+        <app-user-link class="content-center text-[20px]" [user]="user" />
+    </app-container-header>
+
+    <app-responsive-grid>
+        @for (level of this.currentList.data; track level.levelId) {
+            <app-container [tight]="true">
+                <app-level-preview [level]="level" />
+            </app-container>
+        }
+    </app-responsive-grid>
+
+    <app-infinite-scroller [isLoading]="this.isLoading" [list]="this.levels" [reset]="resetListScroller" /> 
+
+
+
     <app-entity-list title="Levels" [fullPageRouterLink]="'/user/' + user.username + '/levels'"
         [isPreview]="isPreview" [entityList]="currentList"
         [errorOccurred]="errorMessage !== undefined">
@@ -30,26 +62,15 @@
         </ng-container>
 
         <ng-container listingContent>
-            @if (isPreview) {
-                @for (level of currentList.data; track level.levelId) {
-                    <div class="py-1.5">
-                        <app-dark-container>
-                            <app-level-preview [level]="level" />
-                        </app-dark-container>
-                    </div>
+            <app-responsive-grid>
+                @for (level of this.currentList.data; track level.levelId) {
+                    <app-container [tight]="true">
+                        <app-level-preview [level]="level" />
+                    </app-container>
                 }
-            }
-            @else {
-                <app-responsive-grid>
-                    @for (level of this.currentList.data; track level.levelId) {
-                        <app-container [tight]="true">
-                            <app-level-preview [level]="level" />
-                        </app-container>
-                    }
-                </app-responsive-grid>
+            </app-responsive-grid>
 
-                <app-infinite-scroller [isLoading]="this.isLoading" [listInfo]="this.currentList.listInfo" (loadData)="loadNextPage()" /> 
-            }
+            <app-infinite-scroller [isLoading]="this.isLoading" [listInfo]="this.currentList.listInfo" (loadData)="loadNextPage()" /> 
         </ng-container>
 
         <ng-container errorContent>

@@ -21,6 +21,18 @@ import { UserRoleComponent } from "../../components/ui/info/user-role.component"
 import { PhotoCategoryPipe } from '../../pipes/photo-category.pipe';
 import { UserLevelListingComponent } from '../user-level-listing/user-level-listing.component';
 import { UserPhotoListingComponent } from '../user-photo-listing/user-photo-listing.component';
+import { FormControl, FormGroup } from '@angular/forms';
+import { LevelCategoryRoute } from '../../api/types/levels/level-category-route';
+import { PhotoCategoryRoute } from '../../api/types/photos/photo-category-route';
+import { defaultListWithData, ListWithData } from '../../api/list-with-data';
+import { Level } from '../../api/types/levels/level';
+import { Photo } from '../../api/types/photos/photo';
+import { RefreshApiError } from '../../api/refresh-api-error';
+import { PreviewPanelComponent } from '../../components/ui/preview-panel.component';
+import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
+import { LevelCategoryPipe } from '../../pipes/level-category.pipe';
+import { DarkContainerComponent } from '../../components/ui/dark-container.component';
+import { LevelPreviewComponent } from '../../components/items/level-preview.component';
 
 @Component({
     selector: 'app-user',
@@ -36,9 +48,16 @@ import { UserPhotoListingComponent } from '../user-photo-listing/user-photo-list
     TwoPaneLayoutComponent,
     ContainerComponent,
     UserRoleComponent,
-    UserLevelListingComponent,
     UserPhotoListingComponent,
+    PreviewPanelComponent,
+    DropdownRadioButtonComponent,
+    DarkContainerComponent,
+    LevelPreviewComponent
 ],
+    providers: [
+      LevelCategoryPipe,
+      PhotoCategoryPipe,
+    ],
     templateUrl: './user.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styles: ``
@@ -49,8 +68,22 @@ export class UserComponent {
   protected ownUser: ExtendedUser | undefined;
   protected isMobile: boolean = false;
 
+  levels: ListWithData<Level> = defaultListWithData;
+  photos: ListWithData<Photo> = defaultListWithData;
+
+  form = new FormGroup({
+    levelCategory: new FormControl(LevelCategoryRoute.ByUser),
+    photoCategory: new FormControl(PhotoCategoryRoute.ByUser),
+  });
+
+  previousLevelRoute: LevelCategoryRoute = LevelCategoryRoute.ByUser;
+  previousPhotoRoute: PhotoCategoryRoute = PhotoCategoryRoute.ByUser;
+
+  levelLoadErrorMessage: string | undefined;
+  photoLoadErrorMessage: string | undefined;
+
   constructor(private auth: AuthenticationService, protected client: ClientService, protected route: ActivatedRoute, protected layout: LayoutService,
-    protected banner: BannerService, protected cd: ChangeDetectorRef
+    protected banner: BannerService, protected cd: ChangeDetectorRef, protected levelCategoryPipe: LevelCategoryPipe, protected photoCategoryPipe: PhotoCategoryPipe,
   ) {
     this.layout.isMobile.subscribe(v => this.isMobile = v);
   }
@@ -60,6 +93,7 @@ export class UserComponent {
       const username: string | undefined = params['username'];
       const uuid: string | undefined = params['uuid'];
 
+      // TODO handle error by showing error message on page
       this.client.getUserByEitherLookup(username, uuid).subscribe(user => {
         this.user = user;
         this.relations = user.ownRelations;
@@ -74,4 +108,50 @@ export class UserComponent {
       });
     });
   }
+
+  loadLevels() {
+    if (!this.user) return;
+    const category: LevelCategoryRoute = this.form.controls.levelCategory.getRawValue()!;
+    this.levels = defaultListWithData;
+
+    this.client.getLevelsInCategory(category, 0, 5, {u: this.user.username}).subscribe({
+      error: error => {
+          const apiError: RefreshApiError | undefined = error.error?.error;
+          this.levelLoadErrorMessage = apiError == null ? error.message : apiError.message;
+          
+          this.cd.detectChanges();
+      },
+      next: response => {
+          this.levels = response;
+
+          this.cd.detectChanges();
+      }
+    });
+  }
+
+  loadPhotos() {
+    if (!this.user) return;
+    const category: PhotoCategoryRoute = this.form.controls.photoCategory.getRawValue()!;
+    this.photos = defaultListWithData;
+
+    // TODO consider whether 2 for previews is enough or not.
+    // Depending on how wide the user's window is, the photos will automatically scale
+    // in a way where 2 photos will cause the photo panel to be either longer or shorter than the level panel.
+    this.client.getPhotosRelatedToUserUuid(this.user.userId, category, 0, 2).subscribe({
+      error: error => {
+          const apiError: RefreshApiError | undefined = error.error?.error;
+          this.photoLoadErrorMessage = apiError == null ? error.message : apiError.message;
+          
+          this.cd.detectChanges();
+      },
+      next: response => {
+          this.photos = response;
+
+          this.cd.detectChanges();
+      }
+    });
+  }
+
+  protected readonly levelCategoryRoutes = LevelCategoryRoute;
+  protected readonly photoCategoryRoutes = PhotoCategoryRoute;
 }

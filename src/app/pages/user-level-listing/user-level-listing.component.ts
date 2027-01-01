@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, Input, Inject, PLATFORM_ID, signal, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, Input, Inject, PLATFORM_ID, signal, ChangeDetectorRef, EventEmitter } from '@angular/core';
 import { User } from '../../api/types/users/user';
 import { ClientService, defaultPageSize } from '../../api/client.service';
 import { ActivatedRoute } from '@angular/router';
@@ -10,7 +10,7 @@ import { EntityListComponent } from '../../components/ui/lists/entity-list.compo
 import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
 import { UserLinkComponent } from '../../components/ui/text/links/user-link.component';
 import { isPlatformBrowser } from '@angular/common';
-import { ListWithData } from '../../api/list-with-data';
+import { defaultListWithData, ListWithData } from '../../api/list-with-data';
 import { defaultListInfo } from '../../api/refresh-api-list-info';
 import { LevelCategoryRoute } from '../../api/types/levels/level-category-route';
 import { LevelPreviewComponent } from '../../components/items/level-preview.component';
@@ -19,6 +19,9 @@ import { InfiniteScrollerComponent } from '../../components/ui/infinite-scroller
 import { LevelCategoryPipe } from '../../pipes/level-category.pipe';
 import { FormControl, FormGroup } from '@angular/forms';
 import { DarkContainerComponent } from '../../components/ui/dark-container.component';
+import { Observable } from 'rxjs';
+import { PageTitleComponent } from '../../components/ui/text/page-title.component';
+import { ContainerHeaderComponent } from '../../components/ui/container-header.component';
 
 @Component({
     selector: 'app-user-level-listing',
@@ -31,6 +34,8 @@ import { DarkContainerComponent } from '../../components/ui/dark-container.compo
     LevelPreviewComponent,
     InfiniteScrollerComponent,
     DarkContainerComponent,
+    PageTitleComponent,
+    ContainerHeaderComponent
 ],
     templateUrl: './user-level-listing.component.html',
     providers: [
@@ -50,15 +55,16 @@ export class UserLevelListingComponent {
         levelCategory: new FormControl(LevelCategoryRoute.ByUser)
     });
 
-    currentList: ListWithData<Level> = {
-        data: [],
-        listInfo: defaultListInfo,
-    };
+    levels: ListWithData<Level> = defaultListWithData;
     currentCategory: LevelCategoryRoute | undefined; // avoid double requests
+
+    apiDownloadCall: Observable<ListWithData<Level>> = this.client.getLevelsInCategory(
+        this.filterForm.controls.levelCategory.getRawValue()!, this.levels.listInfo.nextPageIndex, defaultPageSize, {u: this.user.username})
 
     errorMessage: string | undefined;
     isLoading: boolean = true;
-    totalLoads: number = 0;
+    resetListScroller = new EventEmitter;
+
     protected readonly isBrowser: boolean;
 
     constructor(protected client: ClientService, protected categoryPipe: LevelCategoryPipe,
@@ -82,7 +88,6 @@ export class UserLevelListingComponent {
                     },
                     next: user => {
                         this.user = user;
-                        this.initList();
                         this.cd.detectChanges();
 
                         this.filterForm.controls.levelCategory.valueChanges.subscribe(value => {
@@ -98,14 +103,9 @@ export class UserLevelListingComponent {
         });
     }
 
-    initList() {
-        this.currentList = {
-            data: [],
-            listInfo: defaultListInfo,
-        };
-        this.loadNextPage();
-        this.totalLoads = 1;
-        this.cd.detectChanges();
+    reset() {
+        
+        this.resetListScroller.emit();
     }
 
     loadNextPage() {

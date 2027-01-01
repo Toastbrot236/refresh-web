@@ -23,11 +23,78 @@
     </app-fancy-header>
 
     <app-two-pane-layout>
-        <app-container class="w-full">
-            <app-user-level-listing [isPreview]="true" />
-        </app-container>
-        <app-container class="w-full">
-            <app-user-photo-listing [isPreview]="true" />
-        </app-container>
+        <app-preview-panel title="Levels">
+            <ng-container rightOfTitle>
+                <div class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
+                    @if (levels.listInfo.totalItems > 0) {
+                        <span class="content-center text-sm italic text-gentle text-base">
+                            ({{levels.listInfo.totalItems}} in total)
+                        </span>
+                    }
+
+                    <app-dropdown-radio-button-group ctrlName="levelCategory" [buttonValues]="[
+                            levelCategoryRoutes.ByUser,
+                            levelCategoryRoutes.HeartedByUser,
+                        ]" [textPipe]="levelCategoryPipe" [form]="form">
+                    </app-dropdown-radio-button-group>
+                </div>
+            </ng-container>
+
+            <ng-container content>
+                @if (levelLoadErrorMessage) {
+                    <p>Failed to download levels: {{ levelLoadErrorMessage }}</p>
+                }
+                @else if (levels.listInfo.totalItems < 0) {
+                    <p>Loading...</p>
+                }
+                @else if (levels.listInfo.totalItems === 0) {
+                    <p>No levels of this category yet!</p>
+                }
+                @else {
+                    @for (level of levels.data; track level.levelId) {
+                        <app-dark-container>
+                            <app-level-preview [level]="level" />
+                        </app-dark-container>
+                    }
+                }
+            </ng-container>
+        </app-preview-panel>
+
+        <app-preview-panel title="Levels" [route]="'/user/' + user.username + '/photos'">
+            <ng-container rightOfTitle>
+                <div class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
+                    @if (photos.listInfo.totalItems > 0) {
+                        <span class="content-center text-sm italic text-gentle text-base">
+                            ({{photos.listInfo.totalItems}} in total)
+                        </span>
+                    }
+
+                    <app-dropdown-radio-button-group ctrlName="photoCategory" [buttonValues]="[
+                            photoCategoryRoutes.ByUser,
+                            photoCategoryRoutes.WithUser,
+                        ]" [textPipe]="photoCategoryPipe" [form]="form">
+                    </app-dropdown-radio-button-group>
+                </div>
+            </ng-container>
+
+            <ng-container content>
+                @if (levelLoadErrorMessage) {
+                    <p>Failed to download levels: {{ levelLoadErrorMessage }}</p>
+                }
+                @else if (levels.listInfo.totalItems < 0) {
+                    <p>Loading...</p>
+                }
+                @else if (levels.listInfo.totalItems === 0) {
+                    <p>No levels of this category yet!</p>
+                }
+                @else {
+                    @for (level of levels.data; track level.levelId) {
+                        <app-dark-container>
+                            <app-photo [photo]="photo" [link]="true" (deleted)="removePhoto(photo.photoId)" />
+                        </app-dark-container>
+                    }
+                }
+            </ng-container>
+        </app-preview-panel>
     </app-two-pane-layout>
 }
