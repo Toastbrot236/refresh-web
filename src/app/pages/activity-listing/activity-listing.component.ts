@@ -9,6 +9,7 @@ import { DatePipe } from "@angular/common";
 import {InfiniteScrollerComponent} from "../../components/ui/infinite-scroller.component";
 import {DividerComponent} from "../../components/ui/divider.component";
 import {ContainerTitleComponent} from "../../components/ui/text/container-title.component";
+import { defaultListWithData, ListWithData } from '../../api/list-with-data';
 
 
 @Component({
@@ -24,11 +25,11 @@ import {ContainerTitleComponent} from "../../components/ui/text/container-title.
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './activity-listing.component.html'
 })
-export class ActivityListingComponent implements Scrollable {
-    pages: ActivityPage[] = [];
+export class ActivityListingComponent<ActivityPage> {
+    scrolledList: ListWithData<ActivityPage> = defaultListWithData;
 
     constructor(private client: ClientService, protected cd: ChangeDetectorRef) {
-      this.loadData();
+      this.onLoadData();
     }
 
     isLoading: boolean = false;
@@ -37,17 +38,17 @@ export class ActivityListingComponent implements Scrollable {
     pagesCount: number = 0;
     pageSize: number = 20;
 
-    loadData(): void {
+    onLoadData(): void {
       this.isLoading = true;
       this.client.getActivityPage(this.listInfo.nextPageIndex, this.pageSize).subscribe(page => {
         this.isLoading = false;
 
         this.listInfo = {
             nextPageIndex: (this.pagesCount * this.pageSize) + page.events.length + 1,
-            totalItems: -1
+            totalItems: -1 // TODO include totalItems in activity responses
         };
 
-        this.pages.push(page);
+        this.scrolledList.data.push(page);
         this.pagesCount++;
         this.cd.detectChanges();
       });

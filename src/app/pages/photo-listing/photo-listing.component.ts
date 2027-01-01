@@ -2,12 +2,9 @@ import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/
 import {PageTitleComponent} from "../../components/ui/text/page-title.component";
 import {ClientService} from "../../api/client.service";
 import {Photo} from "../../api/types/photos/photo";
-import {Scrollable} from "../../helpers/scrollable";
 import {defaultListInfo, RefreshApiListInfo} from "../../api/refresh-api-list-info";
 import {ContainerComponent} from "../../components/ui/container.component";
 import {InfiniteScrollerComponent} from "../../components/ui/infinite-scroller.component";
-
-
 import {ResponsiveGridComponent} from "../../components/ui/responsive-grid.component";
 import {PhotoComponent} from "../../components/items/photo.component";
 
@@ -24,7 +21,7 @@ import {PhotoComponent} from "../../components/items/photo.component";
     changeDetection: ChangeDetectionStrategy.Eager,
     styles: ``
 })
-export class PhotoListingComponent implements Scrollable {
+export class PhotoListingComponent {
   protected photos: Photo[] = [];
 
   isLoading: boolean = false;
@@ -32,17 +29,6 @@ export class PhotoListingComponent implements Scrollable {
 
   constructor(private client: ClientService, protected cd: ChangeDetectorRef) {
 
-  }
-
-  loadData(): void {
-    this.isLoading = true;
-    this.client.getPhotos(this.listInfo.nextPageIndex).subscribe(list => {
-      this.isLoading = false;
-
-      this.photos = this.photos.concat(list.data);
-      this.listInfo = list.listInfo;
-      this.cd.detectChanges();
-    });
   }
       
   removePhoto(id: number) {

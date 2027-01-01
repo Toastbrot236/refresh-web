@@ -1,7 +1,7 @@
 <app-page-title></app-page-title>
 
 <div class="flex flex-col gap-y-2.5">
-  @for (page of pages; track page; let last = $last) {
+  @for (page of scrolledList.data; track page; let last = $last) {
     <app-container-title>
       <span class="list-item list-disc list-inside">
         {{page.events[0].occurredAt | date: 'medium'}}
@@ -13,4 +13,5 @@
     }
   }
 </div>
-<app-infinite-scroller [isLoading]="this.isLoading" [listInfo]="this.listInfo" (loadData)="loadData()"></app-infinite-scroller>
+<app-infinite-scroller [isLoading]="this.isLoading" [list]="this.scrolledList" (onLoadData)="onLoadData()" 
+  downloadErrorTitle="Failed to download more activity" />
