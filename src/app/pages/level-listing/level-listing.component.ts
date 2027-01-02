@@ -3,16 +3,13 @@ import {LevelCategory} from "../../api/types/categories/level-category";
 import {ClientService, defaultPageSize} from "../../api/client.service";
 import {ActivatedRoute, Params} from "@angular/router";
 import {PageTitleComponent} from "../../components/ui/text/page-title.component";
-
-
 import {ResponsiveGridComponent} from "../../components/ui/responsive-grid.component";
 import {Level} from "../../api/types/levels/level";
 import {LevelPreviewComponent} from "../../components/items/level-preview.component";
 import {ContainerComponent} from "../../components/ui/container.component";
-import {Scrollable} from "../../helpers/scrollable";
-import {defaultListInfo, RefreshApiListInfo} from "../../api/refresh-api-list-info";
 import {InfiniteScrollerComponent} from "../../components/ui/infinite-scroller.component";
 import {EmbedService} from "../../services/embed.service";
+import { getDefaultListWithData, ListWithData } from '../../api/list-with-data';
 
 @Component({
     selector: 'app-level-listing',
@@ -26,9 +23,11 @@ import {EmbedService} from "../../services/embed.service";
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './level-listing.component.html'
 })
-export class LevelListingComponent implements OnInit, Scrollable {
+export class LevelListingComponent implements OnInit {
   category: LevelCategory | null | undefined = undefined;
-  levels: Level[] = [];
+  levels: ListWithData<Level> = getDefaultListWithData();
+
+  isLoading: boolean = false;
 
   private queryParams: Params = {};
 
@@ -79,25 +78,21 @@ export class LevelListingComponent implements OnInit, Scrollable {
     });
   }
 
-  isLoading: boolean = false;
-  listInfo: RefreshApiListInfo = defaultListInfo;
-
   loadData(): void {
     if(!this.category) return;
 
     this.isLoading = true;
-    this.client.getLevelsInCategory(this.category.apiRoute, this.listInfo.nextPageIndex, defaultPageSize, this.queryParams).subscribe(list => {
+    this.client.getLevelsInCategory(this.category.apiRoute, this.levels.listInfo.nextPageIndex, defaultPageSize, this.queryParams).subscribe(list => {
       this.isLoading = false;
 
-      this.levels = this.levels.concat(list.data);
-      this.listInfo = list.listInfo;
+      this.levels.data = this.levels.data.concat(list.data);
+      this.levels.listInfo = list.listInfo;
       this.cd.detectChanges();
     });
   }
 
   reset(): void {
-    this.levels = [];
+    this.levels = getDefaultListWithData();
     this.isLoading = false;
-    this.listInfo = defaultListInfo;
   }
 }

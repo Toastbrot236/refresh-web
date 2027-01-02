@@ -1,6 +1,6 @@
 @if (user) {
     <app-entity-list title="Levels" [fullPageRouterLink]="'/user/' + user.username + '/levels'"
-        [isPreview]="isPreview" [entityList]="currentList"
+        [isPreview]="isPreview" [entityList]="levels"
         [errorOccurred]="errorMessage !== undefined">
 
         <ng-container toTheRightOfTitlePreview class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
@@ -31,7 +31,7 @@
 
         <ng-container listingContent>
             @if (isPreview) {
-                @for (level of currentList.data; track level.levelId) {
+                @for (level of levels.data; track level.levelId) {
                     <div class="py-1.5">
                         <app-dark-container>
                             <app-level-preview [level]="level" />
@@ -41,14 +41,14 @@
             }
             @else {
                 <app-responsive-grid>
-                    @for (level of this.currentList.data; track level.levelId) {
+                    @for (level of this.levels.data; track level.levelId) {
                         <app-container [tight]="true">
                             <app-level-preview [level]="level" />
                         </app-container>
                     }
                 </app-responsive-grid>
 
-                <app-infinite-scroller [totalLoads]="this.totalLoads" [isLoading]="this.isLoading" [listInfo]="this.currentList.listInfo" (loadData)="loadNextPage()" /> 
+                <app-infinite-scroller [isLoading]="this.isLoading" [listInfo]="this.levels.listInfo" (loadData)="loadNextPage()" /> 
             }
         </ng-container>
 

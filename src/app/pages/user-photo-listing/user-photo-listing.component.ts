@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, Input, Inject, PLATFORM_ID, signal, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, Input, Inject, PLATFORM_ID, ChangeDetectorRef } from '@angular/core';
 import { User } from '../../api/types/users/user';
 import { ClientService, defaultPageSize } from '../../api/client.service';
 import { PhotoCategoryPipe } from '../../pipes/photo-category.pipe';
@@ -13,12 +13,13 @@ import { EntityListComponent } from '../../components/ui/lists/entity-list.compo
 import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
 import { UserLinkComponent } from '../../components/ui/text/links/user-link.component';
 import { isPlatformBrowser } from '@angular/common';
-import { ListWithData } from '../../api/list-with-data';
+import { getDefaultListWithData, ListWithData } from '../../api/list-with-data';
 import { Photo } from '../../api/types/photos/photo';
-import { defaultListInfo } from '../../api/refresh-api-list-info';
 import { InfiniteScrollerComponent } from '../../components/ui/infinite-scroller.component';
 import { FormControl, FormGroup } from '@angular/forms';
 import { ChangeSubject } from '../../helpers/change-subject';
+import { PageTitleComponent } from '../../components/ui/text/page-title.component';
+import { ContainerHeaderComponent } from '../../components/ui/container-header.component';
 
 @Component({
     selector: 'app-user-photo-listing',
@@ -29,7 +30,9 @@ import { ChangeSubject } from '../../helpers/change-subject';
     DropdownRadioButtonComponent,
     UserLinkComponent,
     PhotoComponent,
-    InfiniteScrollerComponent
+    InfiniteScrollerComponent,
+    PageTitleComponent,
+    ContainerHeaderComponent
 ],
     templateUrl: './user-photo-listing.component.html',
     providers: [
@@ -49,12 +52,10 @@ export class UserPhotoListingComponent {
         photoCategory: new FormControl(PhotoCategoryRoute.ByUser)
     });
 
-    currentList: ListWithData<Photo> = {
-        data: [],
-        listInfo: defaultListInfo,
-    };
+    currentList: ListWithData<Photo> = getDefaultListWithData();
 
-    errorMessage: string | undefined;
+    userLoadErrorMessage: string | undefined;
+    photoLoadErrorMessage: string | undefined;
     isLoading: boolean = false;
     totalLoads: number = 0;
     protected readonly isBrowser: boolean;
@@ -75,7 +76,7 @@ export class UserPhotoListingComponent {
                 this.client.getUserByEitherLookup(username, uuid).subscribe({
                     error: error => {
                         const apiError: RefreshApiError | undefined = error.error?.error;
-                        this.errorMessage = apiError == null ? error.message : apiError.message;
+                        this.userLoadErrorMessage = apiError == null ? error.message : apiError.message;
                     },
                     next: user => {
                         this.user = user;
@@ -92,10 +93,7 @@ export class UserPhotoListingComponent {
     }
 
     initList() {
-        this.currentList = {
-            data: [],
-            listInfo: defaultListInfo,
-        };
+        this.currentList = getDefaultListWithData();
         this.loadNextPage();
         this.totalLoads = 1;
         this.cd.detectChanges();
@@ -117,7 +115,7 @@ export class UserPhotoListingComponent {
         this.client.getPhotosRelatedToUserUuid(this.user.userId, category, skip, count).subscribe({
             error: error => {
                 const apiError: RefreshApiError | undefined = error.error?.error;
-                this.errorMessage = apiError == null ? error.message : apiError.message;
+                this.photoLoadErrorMessage = apiError == null ? error.message : apiError.message;
                 
                 this.isLoading = false;
                 this.cd.detectChanges();
@@ -125,6 +123,7 @@ export class UserPhotoListingComponent {
             next: photoPage => {
                 this.currentList.data = this.currentList.data.concat(photoPage.data);
                 this.currentList.listInfo = photoPage.listInfo;
+                this.photoLoadErrorMessage = undefined;
                 
                 this.isLoading = false;
                 this.cd.detectChanges();

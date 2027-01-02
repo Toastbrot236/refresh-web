@@ -3,7 +3,9 @@ export interface RefreshApiListInfo {
     totalItems: number;
 }
 
-export const defaultListInfo: RefreshApiListInfo = {
-    nextPageIndex: 0,
-    totalItems: -1,
+export function getDefaultListInfo(): RefreshApiListInfo {
+    return {
+        nextPageIndex: 0,
+        totalItems: -1,
+    };
 }

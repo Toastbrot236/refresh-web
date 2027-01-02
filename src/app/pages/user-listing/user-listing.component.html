@@ -3,14 +3,14 @@
     <p>{{category.description}}</p>
     @if (users) {
         <app-responsive-grid>
-            @for (user of this.users; track user.userId) {
+            @for (user of this.users.data; track user.userId) {
                 <app-container [tight]="true">
                     <app-user-preview [user]="user"></app-user-preview>
                 </app-container>
             }
         </app-responsive-grid>
     }
-    <app-infinite-scroller [isLoading]="this.isLoading" [listInfo]="this.listInfo" (loadData)="loadData()"></app-infinite-scroller>
+    <app-infinite-scroller [isLoading]="this.isLoading" [listInfo]="this.users.listInfo" (loadData)="loadData()"></app-infinite-scroller>
 }
 
 @if (category == null) {

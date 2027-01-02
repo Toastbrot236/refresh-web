@@ -2,14 +2,11 @@ import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/
 import {PageTitleComponent} from "../../components/ui/text/page-title.component";
 import {ClientService} from "../../api/client.service";
 import {Photo} from "../../api/types/photos/photo";
-import {Scrollable} from "../../helpers/scrollable";
-import {defaultListInfo, RefreshApiListInfo} from "../../api/refresh-api-list-info";
 import {ContainerComponent} from "../../components/ui/container.component";
 import {InfiniteScrollerComponent} from "../../components/ui/infinite-scroller.component";
-
-
 import {ResponsiveGridComponent} from "../../components/ui/responsive-grid.component";
 import {PhotoComponent} from "../../components/items/photo.component";
+import { getDefaultListWithData, ListWithData } from '../../api/list-with-data';
 
 @Component({
     selector: 'app-photo-listing',
@@ -24,11 +21,10 @@ import {PhotoComponent} from "../../components/items/photo.component";
     changeDetection: ChangeDetectionStrategy.Eager,
     styles: ``
 })
-export class PhotoListingComponent implements Scrollable {
-  protected photos: Photo[] = [];
+export class PhotoListingComponent {
+  protected photos: ListWithData<Photo> = getDefaultListWithData();
 
   isLoading: boolean = false;
-  listInfo: RefreshApiListInfo = defaultListInfo;
 
   constructor(private client: ClientService, protected cd: ChangeDetectorRef) {
 
@@ -36,11 +32,11 @@ export class PhotoListingComponent implements Scrollable {
 
   loadData(): void {
     this.isLoading = true;
-    this.client.getPhotos(this.listInfo.nextPageIndex).subscribe(list => {
+    this.client.getPhotos(this.photos.listInfo.nextPageIndex).subscribe(list => {
       this.isLoading = false;
 
-      this.photos = this.photos.concat(list.data);
-      this.listInfo = list.listInfo;
+      this.photos.data = this.photos.data.concat(list.data);
+      this.photos.listInfo = list.listInfo;
       this.cd.detectChanges();
     });
   }
@@ -50,13 +46,13 @@ export class PhotoListingComponent implements Scrollable {
     // whose ID doesn't match the deleted one.
     let newCurrentList: Photo[] = [];
 
-    for (let photo of this.photos) {
+    for (let photo of this.photos.data) {
       if (photo.photoId !== id) newCurrentList.push(photo);
     }
 
-    this.photos = newCurrentList;
-    this.listInfo.totalItems--;
-    this.listInfo.nextPageIndex--;
+    this.photos.data = newCurrentList;
+    this.photos.listInfo.totalItems--;
+    this.photos.listInfo.nextPageIndex--;
     this.cd.detectChanges();
   }
 }

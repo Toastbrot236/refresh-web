@@ -8,11 +8,9 @@ import { RefreshApiError } from '../../api/refresh-api-error';
 import { EntityListComponent } from '../../components/ui/lists/entity-list.component';
 import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
 import { isPlatformBrowser } from '@angular/common';
-import { ListWithData } from '../../api/list-with-data';
-import { defaultListInfo } from '../../api/refresh-api-list-info';
+import { getDefaultListWithData, ListWithData } from '../../api/list-with-data';
 import { Level } from '../../api/types/levels/level';
 import { Score } from '../../api/types/levels/score';
-import { LevelType } from '../../api/types/levels/level-type';
 import { ScorePreviewComponent } from '../../components/items/score-preview.component';
 import { SlugPipe } from '../../pipes/slug.pipe';
 import { ScoreTypePipe } from '../../pipes/score-type.pipe';
@@ -54,10 +52,7 @@ export class LevelLeaderboardComponent {
         scoreType: new FormControl(1)
     });
 
-    currentList: ListWithData<Score> = {
-        data: [],
-        listInfo: defaultListInfo,
-    };
+    scores: ListWithData<Score> = getDefaultListWithData();
 
     errorMessage: string | undefined;
     isLoading: boolean = false;
@@ -95,12 +90,8 @@ export class LevelLeaderboardComponent {
     }
 
     initList() {
-        this.currentList = {
-            data: [],
-            listInfo: defaultListInfo,
-        };
+        this.scores = getDefaultListWithData();
         this.loadNextPage();
-        this.totalLoads = 1;
         this.cd.detectChanges();
     }
 
@@ -110,7 +101,7 @@ export class LevelLeaderboardComponent {
         const scoreType: number = this.filterForm.controls.scoreType.getRawValue()!;
 
         let count: number = this.isPreview ? 10 : defaultPageSize;
-        let skip: number = this.isPreview ? 0 : this.currentList.listInfo.nextPageIndex;
+        let skip: number = this.isPreview ? 0 : this.scores.listInfo.nextPageIndex;
         this.isLoading = true;
         
         // TODO re-implement caching, but in ClientService instead to make it easier to manage + more effective
@@ -123,8 +114,8 @@ export class LevelLeaderboardComponent {
                 this.cd.detectChanges();
             },
             next: page => {
-                this.currentList.data = this.currentList.data.concat(page.data);
-                this.currentList.listInfo = page.listInfo;
+                this.scores.data = this.scores.data.concat(page.data);
+                this.scores.listInfo = page.listInfo;
                 
                 this.isLoading = false;
                 this.cd.detectChanges();
@@ -136,13 +127,13 @@ export class LevelLeaderboardComponent {
         // Remove from current list by creating a new list, and then only copying the items
         // whose ID doesn't match the deleted one.
         let newCurrentList: Score[] = [];
-        for (let score of this.currentList.data) {
+        for (let score of this.scores.data) {
             if (score.scoreId !== uuid) newCurrentList.push(score);
         }
 
-        this.currentList.data = newCurrentList;
-        this.currentList.listInfo.totalItems--;
-        this.currentList.listInfo.nextPageIndex--;
+        this.scores.data = newCurrentList;
+        this.scores.listInfo.totalItems--;
+        this.scores.listInfo.nextPageIndex--;
         this.cd.detectChanges();
     }
 }

@@ -32,6 +32,11 @@ import { ScoreTypePipe } from '../../pipes/score-type.pipe';
 import { BannerService } from '../../banners/banner.service';
 import { RefreshApiError } from '../../api/refresh-api-error';
 import { LevelLeaderboardComponent } from '../level-leaderboard/level-leaderboard.component';
+import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
+import { PreviewPanelComponent } from '../../components/ui/layouts/preview-panel.component';
+import { ScorePreviewComponent } from '../../components/items/score-preview.component';
+import { getDefaultListWithData, ListWithData } from '../../api/list-with-data';
+import { Score } from '../../api/types/levels/score';
 
 
 @Component({
@@ -57,6 +62,9 @@ import { LevelLeaderboardComponent } from '../level-leaderboard/level-leaderboar
     LargerLabelComponent,
     TooltipComponent,
     LevelLeaderboardComponent,
+    DropdownRadioButtonComponent,
+    PreviewPanelComponent,
+    ScorePreviewComponent
 ],
     providers: [
         SlugPipe,
@@ -68,11 +76,14 @@ import { LevelLeaderboardComponent } from '../level-leaderboard/level-leaderboar
 export class LevelComponent {
   level: Level | undefined | null;
   activityPage: ActivityPage | undefined;
+  scores: ListWithData<Score> = getDefaultListWithData();
   
   protected readonly isBrowser: boolean;
   protected isMobile: boolean = false;
   protected ownUser: ExtendedUser | undefined;
   protected relations: LevelRelations | undefined;
+
+  levelLoadErrorMessage: string | undefined;
 
   constructor(private embed: EmbedService, private client: ClientService, private slug: SlugPipe,
               route: ActivatedRoute, protected layout: LayoutService, private auth: AuthenticationService,

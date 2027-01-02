@@ -10,8 +10,8 @@ import { EntityListComponent } from '../../components/ui/lists/entity-list.compo
 import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
 import { UserLinkComponent } from '../../components/ui/text/links/user-link.component';
 import { isPlatformBrowser } from '@angular/common';
-import { ListWithData } from '../../api/list-with-data';
-import { defaultListInfo } from '../../api/refresh-api-list-info';
+import { getDefaultListWithData, ListWithData } from '../../api/list-with-data';
+import { getDefaultListInfo } from '../../api/refresh-api-list-info';
 import { LevelCategoryRoute } from '../../api/types/levels/level-category-route';
 import { LevelPreviewComponent } from '../../components/items/level-preview.component';
 import { Level } from '../../api/types/levels/level';
@@ -51,14 +51,10 @@ export class UserLevelListingComponent {
         levelCategory: new FormControl(LevelCategoryRoute.ByUser)
     });
 
-    currentList: ListWithData<Level> = {
-        data: [],
-        listInfo: defaultListInfo,
-    };
+    levels: ListWithData<Level> = getDefaultListWithData();
 
     errorMessage: string | undefined;
     isLoading: boolean = true;
-    totalLoads: number = 0;
     protected readonly isBrowser: boolean;
 
     constructor(protected client: ClientService, protected categoryPipe: LevelCategoryPipe,
@@ -95,12 +91,8 @@ export class UserLevelListingComponent {
     }
 
     initList() {
-        this.currentList = {
-            data: [],
-            listInfo: defaultListInfo,
-        };
+        this.levels = getDefaultListWithData();
         this.loadNextPage();
-        this.totalLoads = 1;
         this.cd.detectChanges();
     }
 
@@ -111,7 +103,7 @@ export class UserLevelListingComponent {
         const category: LevelCategoryRoute = this.filterForm.controls.levelCategory.getRawValue()!;
 
         let count: number = this.isPreview ? 5 : defaultPageSize;
-        let skip: number = this.isPreview ? 0 : this.currentList.listInfo.nextPageIndex;
+        let skip: number = this.isPreview ? 0 : this.levels.listInfo.nextPageIndex;
         
         // TODO re-implement caching, but in ClientService instead to make it easier to manage + more effective
         this.client.getLevelsInCategory(category, skip, count, {u: this.user.username}).subscribe({
@@ -123,8 +115,8 @@ export class UserLevelListingComponent {
                 this.cd.detectChanges();
             },
             next: nextPage => {
-                this.currentList.data = this.currentList.data.concat(nextPage.data);
-                this.currentList.listInfo = nextPage.listInfo;
+                this.levels.data = this.levels.data.concat(nextPage.data);
+                this.levels.listInfo = nextPage.listInfo;
                 
                 this.isLoading = false;
                 this.cd.detectChanges();

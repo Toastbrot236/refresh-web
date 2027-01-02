@@ -3,16 +3,13 @@ import {UserCategory} from "../../api/types/categories/user-category";
 import {ClientService, defaultPageSize} from "../../api/client.service";
 import {ActivatedRoute, Params} from "@angular/router";
 import {PageTitleComponent} from "../../components/ui/text/page-title.component";
-
-
 import {ResponsiveGridComponent} from "../../components/ui/responsive-grid.component";
 import {User} from "../../api/types/users/user";
 import {UserPreviewComponent} from "../../components/items/user-preview.component";
 import {ContainerComponent} from "../../components/ui/container.component";
-import {Scrollable} from "../../helpers/scrollable";
-import {defaultListInfo, RefreshApiListInfo} from "../../api/refresh-api-list-info";
 import {InfiniteScrollerComponent} from "../../components/ui/infinite-scroller.component";
 import {EmbedService} from "../../services/embed.service";
+import { getDefaultListWithData, ListWithData } from '../../api/list-with-data';
 
 @Component({
     selector: 'app-user-listing',
@@ -26,9 +23,11 @@ import {EmbedService} from "../../services/embed.service";
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './user-listing.component.html'
 })
-export class UserListingComponent implements OnInit, Scrollable {
+export class UserListingComponent implements OnInit {
   category: UserCategory | null | undefined = undefined;
-  users: User[] = [];
+  users: ListWithData<User> = getDefaultListWithData();
+
+  isLoading: boolean = false;
 
   private queryParams: Params = {};
 
@@ -77,25 +76,21 @@ export class UserListingComponent implements OnInit, Scrollable {
     });
   }
 
-  isLoading: boolean = false;
-  listInfo: RefreshApiListInfo = defaultListInfo;
-
   loadData(): void {
     if(!this.category) return;
 
     this.isLoading = true;
-    this.client.getUsersInCategory(this.category.apiRoute, this.listInfo.nextPageIndex, defaultPageSize, this.queryParams).subscribe(list => {
+    this.client.getUsersInCategory(this.category.apiRoute, this.users.listInfo.nextPageIndex, defaultPageSize, this.queryParams).subscribe(list => {
       this.isLoading = false;
 
-      this.users = this.users.concat(list.data);
-      this.listInfo = list.listInfo;
+      this.users.data = this.users.data.concat(list.data);
+      this.users.listInfo = list.listInfo;
       this.cd.detectChanges();
     });
   }
 
   reset(): void {
-    this.users = [];
+    this.users = getDefaultListWithData();
     this.isLoading = false;
-    this.listInfo = defaultListInfo;
   }
 }
