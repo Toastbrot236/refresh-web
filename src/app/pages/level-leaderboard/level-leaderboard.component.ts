@@ -1,38 +1,37 @@
-import { Component, ChangeDetectionStrategy, Input, Inject, PLATFORM_ID, signal, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, Input, Inject, PLATFORM_ID, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { ClientService, defaultPageSize } from '../../api/client.service';
 import { ActivatedRoute } from '@angular/router';
 import { ContainerComponent } from '../../components/ui/container.component';
 import { ResponsiveGridComponent } from '../../components/ui/responsive-grid.component';
 import { BannerService } from '../../banners/banner.service';
 import { RefreshApiError } from '../../api/refresh-api-error';
-import { EntityListComponent } from '../../components/ui/lists/entity-list.component';
 import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
 import { isPlatformBrowser } from '@angular/common';
 import { ListWithData } from '../../api/list-with-data';
 import { defaultListInfo } from '../../api/refresh-api-list-info';
 import { Level } from '../../api/types/levels/level';
 import { Score } from '../../api/types/levels/score';
-import { LevelType } from '../../api/types/levels/level-type';
+import { Observable } from 'rxjs';
 import { ScorePreviewComponent } from '../../components/items/score-preview.component';
 import { SlugPipe } from '../../pipes/slug.pipe';
 import { ScoreTypePipe } from '../../pipes/score-type.pipe';
 import { LevelLinkComponent } from '../../components/ui/text/links/level-link.component';
 import { InfiniteScrollerComponent } from '../../components/ui/infinite-scroller.component';
 import { FormControl, FormGroup } from '@angular/forms';
-import { DividerComponent } from '../../components/ui/divider.component';
+import { PageTitleComponent } from '../../components/ui/text/page-title.component';
+import { ContainerHeaderComponent } from '../../components/ui/container-header.component';
 
 @Component({
     selector: 'app-level-leaderboard',
     imports: [
     ContainerComponent,
     ResponsiveGridComponent,
-    EntityListComponent,
     DropdownRadioButtonComponent,
     ScorePreviewComponent,
-    SlugPipe,
     LevelLinkComponent,
     InfiniteScrollerComponent,
-    DividerComponent,
+    PageTitleComponent,
+    ContainerHeaderComponent
 ],
     providers: [
         SlugPipe,
@@ -43,25 +42,26 @@ import { DividerComponent } from '../../components/ui/divider.component';
     styles: ``
 })
 
-// This component has inputs because it's intended to also be usable as a component
-// on the level info page for the leaderboard preview.
 export class LevelLeaderboardComponent {
-    @Input() isPreview: boolean = false;
     level: Level = null!;
 
     filterForm = new FormGroup({
         scoreType: new FormControl(1)
     });
 
-    currentList: ListWithData<Score> = {
+    scores: ListWithData<Score> = {
         data: [],
         listInfo: defaultListInfo,
     };
     currentScoreType: number | undefined; // avoid double requests
 
-    errorMessage: string | undefined;
+    apiDownloadCall: Observable<ListWithData<Score>> = this.client.getScoresForLevel(
+        this.level.levelId, this.filterForm.controls.scoreType.getRawValue()!, this.scores.listInfo.nextPageIndex, defaultPageSize);
+
+    levelLoadErrorMessage: string | undefined;
     isLoading: boolean = false;
-    totalLoads: number = 0;
+    resetListScroller = new EventEmitter;
+
     protected readonly isBrowser: boolean;
 
     constructor(protected client: ClientService,
@@ -79,60 +79,22 @@ export class LevelLeaderboardComponent {
             this.client.getLevelById(levelId).subscribe({
                 error: error => {
                     const apiError: RefreshApiError | undefined = error.error?.error;
-                    this.errorMessage = apiError == null ? error.message : apiError.message;
+                    this.levelLoadErrorMessage = apiError == null ? error.message : apiError.message;
+                    this.cd.detectChanges();
                 },
                 next: level => {
                     this.level = level;
-                    this.initList();
                     this.cd.detectChanges();
 
                     this.filterForm.controls.scoreType.valueChanges.subscribe(value => {
                         // TODO find proper fix for duplicate emits
                         if (value !== null && value !== this.currentScoreType) {
                             this.currentScoreType = value;
-                            this.initList();
+                            this.reset();
                         }
                     });
                 }
             });
-        });
-    }
-
-    initList() {
-        this.currentList = {
-            data: [],
-            listInfo: defaultListInfo,
-        };
-        this.loadNextPage();
-        this.totalLoads = 1;
-        this.cd.detectChanges();
-    }
-
-    loadNextPage() {
-        if (!this.level) return;
-
-        const scoreType: number = this.filterForm.controls.scoreType.getRawValue()!;
-
-        let count: number = this.isPreview ? 10 : defaultPageSize;
-        let skip: number = this.isPreview ? 0 : this.currentList.listInfo.nextPageIndex;
-        this.isLoading = true;
-        
-        // TODO re-implement caching, but in ClientService instead to make it easier to manage + more effective
-        this.client.getScoresForLevel(this.level.levelId, scoreType, skip, count).subscribe({
-            error: error => {
-                const apiError: RefreshApiError | undefined = error.error?.error;
-                this.errorMessage = apiError == null ? error.message : apiError.message;
-                
-                this.isLoading = false;
-                this.cd.detectChanges();
-            },
-            next: page => {
-                this.currentList.data = this.currentList.data.concat(page.data);
-                this.currentList.listInfo = page.listInfo;
-                
-                this.isLoading = false;
-                this.cd.detectChanges();
-            }
         });
     }
     
@@ -140,13 +102,18 @@ export class LevelLeaderboardComponent {
         // Remove from current list by creating a new list, and then only copying the items
         // whose ID doesn't match the deleted one.
         let newCurrentList: Score[] = [];
-        for (let score of this.currentList.data) {
+        for (let score of this.scores.data) {
             if (score.scoreId !== uuid) newCurrentList.push(score);
         }
 
-        this.currentList.data = newCurrentList;
-        this.currentList.listInfo.totalItems--;
-        this.currentList.listInfo.nextPageIndex--;
+        this.scores.data = newCurrentList;
+        this.scores.listInfo.totalItems--;
+        this.scores.listInfo.nextPageIndex--;
+        this.cd.detectChanges();
+    }
+
+    reset() {
+        this.resetListScroller.emit();
         this.cd.detectChanges();
     }
 }

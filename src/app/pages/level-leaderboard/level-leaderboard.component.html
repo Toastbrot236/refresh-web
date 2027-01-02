@@ -1,58 +1,34 @@
-@if (level) {
-    <app-entity-list [title]="isPreview ? 'Leaderboard' : 'Leaderboard for ' + (level.isAdventure ? 'adventure' : 'level')"
-        [fullPageRouterLink]="'/level/' + level.levelId + '/' + (level.title | slug) + '/leaderboard'"
-        [isPreview]="isPreview" [entityList]="currentList"
-        [errorOccurred]="errorMessage !== undefined">
-
-        <ng-container toTheRightOfTitlePreview class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
-            <app-dropdown-radio-button-group ctrlName="scoreType" [buttonValues]="[
-                    0, 1, 2, 3, 4
-                ]" [textPipe]="scoreTypePipe" [form]="filterForm">
-            </app-dropdown-radio-button-group>
-        </ng-container>
-
-        <ng-container toTheRightOfTitleFull class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
+@if (levelLoadErrorMessage) {
+    <app-page-title />
+    <p>Failed to load level: {{ levelLoadErrorMessage }}</p>
+}
+@else if (!level) {
+    <app-page-title />
+    <p>Loading level...</p>
+}
+@else {
+    <app-container-header>
+        <div class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
+            <app-page-title [title]="'Leaderboard for ' + (level.isAdventure ? 'adventure' : 'level')" />
             <app-level-link class="content-center" [level]="level" />
+        </div>
+        <div class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
+            <p>Player mode:</p>
 
             <app-dropdown-radio-button-group ctrlName="scoreType" [buttonValues]="[
-                    0, 1, 2, 3, 4
+                    0, 1, 2, 3, 4, 5
                 ]" [textPipe]="scoreTypePipe" [form]="filterForm">
             </app-dropdown-radio-button-group>
-        </ng-container>
+        </div>
+    </app-container-header>
 
-        <ng-container loadingContent>
-            <p>Loading scores...</p>
-        </ng-container>
+    <app-responsive-grid>
+        @for (score of this.scores.data; track score.scoreId) {
+            <app-container [tight]="true">
+                <app-score-preview [score]="score" (deleted)="removeScore(score.scoreId)" />
+            </app-container>
+        }
+    </app-responsive-grid>
 
-        <ng-container noItemsContent>
-            <p>No scores found! Try changing your filters...</p>
-        </ng-container>
-
-        <ng-container listingContent>
-            @if (isPreview) {
-                @for (score of currentList.data; track score.scoreId) {
-                    <div class="py-1.5">
-                        <app-score-preview [score]="score" (deleted)="removeScore(score.scoreId)" />
-                    </div>
-                    <app-divider />
-                }
-            }
-            @else {
-                <app-responsive-grid>
-                    @for (score of this.currentList.data; track score.scoreId) {
-                        <app-container [tight]="true">
-                            <app-score-preview [score]="score" (deleted)="removeScore(score.scoreId)" />
-                        </app-container>
-                    }
-                </app-responsive-grid>
-
-                <app-infinite-scroller [totalLoads]="this.totalLoads" [isLoading]="this.isLoading" [listInfo]="this.currentList.listInfo" (loadData)="loadNextPage()" />
-            }
-        </ng-container>
-
-        <ng-container errorContent>
-            <p class="text-xl"><b>Failed to download scores!</b></p>
-            <p>{{errorMessage}}</p>
-        </ng-container>
-    </app-entity-list>
+    <app-infinite-scroller [isLoading]="this.isLoading" [list]="this.scores" [parentCD]="cd" [apiDownloadCall]="apiDownloadCall" [reset]="resetListScroller" />
 }

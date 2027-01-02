@@ -6,19 +6,16 @@ import { ContainerComponent } from '../../components/ui/container.component';
 import { ResponsiveGridComponent } from '../../components/ui/responsive-grid.component';
 import { BannerService } from '../../banners/banner.service';
 import { RefreshApiError } from '../../api/refresh-api-error';
-import { EntityListComponent } from '../../components/ui/lists/entity-list.component';
 import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
 import { UserLinkComponent } from '../../components/ui/text/links/user-link.component';
 import { isPlatformBrowser } from '@angular/common';
 import { defaultListWithData, ListWithData } from '../../api/list-with-data';
-import { defaultListInfo } from '../../api/refresh-api-list-info';
 import { LevelCategoryRoute } from '../../api/types/levels/level-category-route';
 import { LevelPreviewComponent } from '../../components/items/level-preview.component';
 import { Level } from '../../api/types/levels/level';
 import { InfiniteScrollerComponent } from '../../components/ui/infinite-scroller.component';
 import { LevelCategoryPipe } from '../../pipes/level-category.pipe';
 import { FormControl, FormGroup } from '@angular/forms';
-import { DarkContainerComponent } from '../../components/ui/dark-container.component';
 import { Observable } from 'rxjs';
 import { PageTitleComponent } from '../../components/ui/text/page-title.component';
 import { ContainerHeaderComponent } from '../../components/ui/container-header.component';
@@ -28,12 +25,10 @@ import { ContainerHeaderComponent } from '../../components/ui/container-header.c
     imports: [
     ContainerComponent,
     ResponsiveGridComponent,
-    EntityListComponent,
     DropdownRadioButtonComponent,
     UserLinkComponent,
     LevelPreviewComponent,
     InfiniteScrollerComponent,
-    DarkContainerComponent,
     PageTitleComponent,
     ContainerHeaderComponent
 ],
@@ -45,10 +40,7 @@ import { ContainerHeaderComponent } from '../../components/ui/container-header.c
     styles: ``
 })
 
-// This component has inputs because it's intended to also be usable as a component
-// on the user info page for the levels preview.
 export class UserLevelListingComponent {
-    @Input() isPreview: boolean = false;
     user: User = null!;
 
     filterForm = new FormGroup({
@@ -62,7 +54,7 @@ export class UserLevelListingComponent {
         this.filterForm.controls.levelCategory.getRawValue()!, this.levels.listInfo.nextPageIndex, defaultPageSize, {u: this.user.username})
 
     errorMessage: string | undefined;
-    isLoading: boolean = true;
+    isLoading: boolean = false;
     resetListScroller = new EventEmitter;
 
     protected readonly isBrowser: boolean;
@@ -94,7 +86,7 @@ export class UserLevelListingComponent {
                             // TODO find proper fix for duplicate emits
                             if (value !== null && value !== this.currentCategory) {
                                 this.currentCategory = value;
-                                this.initList();
+                                this.reset();
                             }
                         });
                     }
@@ -104,36 +96,7 @@ export class UserLevelListingComponent {
     }
 
     reset() {
-        
         this.resetListScroller.emit();
-    }
-
-    loadNextPage() {
-        if (!this.user) return;
-        this.isLoading = true;
-
-        const category: LevelCategoryRoute = this.filterForm.controls.levelCategory.getRawValue()!;
-
-        let count: number = this.isPreview ? 5 : defaultPageSize;
-        let skip: number = this.isPreview ? 0 : this.currentList.listInfo.nextPageIndex;
-        
-        // TODO re-implement caching, but in ClientService instead to make it easier to manage + more effective
-        this.client.getLevelsInCategory(category, skip, count, {u: this.user.username}).subscribe({
-            error: error => {
-                const apiError: RefreshApiError | undefined = error.error?.error;
-                this.errorMessage = apiError == null ? error.message : apiError.message;
-                
-                this.isLoading = false;
-                this.cd.detectChanges();
-            },
-            next: nextPage => {
-                this.currentList.data = this.currentList.data.concat(nextPage.data);
-                this.currentList.listInfo = nextPage.listInfo;
-                
-                this.isLoading = false;
-                this.cd.detectChanges();
-            }
-        });
     }
 
     protected readonly levelCategoryRoutes = LevelCategoryRoute;

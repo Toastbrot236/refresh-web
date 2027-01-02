@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, Input, Inject, PLATFORM_ID, signal, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, Input, Inject, PLATFORM_ID, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { User } from '../../api/types/users/user';
 import { ClientService, defaultPageSize } from '../../api/client.service';
 import { PhotoCategoryPipe } from '../../pipes/photo-category.pipe';
@@ -9,7 +9,6 @@ import { ContainerComponent } from '../../components/ui/container.component';
 import { ResponsiveGridComponent } from '../../components/ui/responsive-grid.component';
 import { BannerService } from '../../banners/banner.service';
 import { RefreshApiError } from '../../api/refresh-api-error';
-import { EntityListComponent } from '../../components/ui/lists/entity-list.component';
 import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
 import { UserLinkComponent } from '../../components/ui/text/links/user-link.component';
 import { isPlatformBrowser } from '@angular/common';
@@ -18,17 +17,21 @@ import { Photo } from '../../api/types/photos/photo';
 import { defaultListInfo } from '../../api/refresh-api-list-info';
 import { InfiniteScrollerComponent } from '../../components/ui/infinite-scroller.component';
 import { FormControl, FormGroup } from '@angular/forms';
+import { PageTitleComponent } from '../../components/ui/text/page-title.component';
+import { ContainerHeaderComponent } from '../../components/ui/container-header.component';
+import { Observable } from 'rxjs';
 
 @Component({
     selector: 'app-user-photo-listing',
     imports: [
     ContainerComponent,
     ResponsiveGridComponent,
-    EntityListComponent,
     DropdownRadioButtonComponent,
     UserLinkComponent,
     PhotoComponent,
-    InfiniteScrollerComponent
+    InfiniteScrollerComponent,
+    PageTitleComponent,
+    ContainerHeaderComponent
 ],
     templateUrl: './user-photo-listing.component.html',
     providers: [
@@ -38,25 +41,26 @@ import { FormControl, FormGroup } from '@angular/forms';
     styles: ``
 })
 
-// This component has inputs because it's intended to also be usable as a component
-// on the user info page for the photos preview.
 export class UserPhotoListingComponent {
-    @Input() isPreview: boolean = false;
     user: User = null!;
 
     filterForm = new FormGroup({
         photoCategory: new FormControl(PhotoCategoryRoute.ByUser)
     });
 
-    currentList: ListWithData<Photo> = {
+    photos: ListWithData<Photo> = {
         data: [],
         listInfo: defaultListInfo,
     };
     currentCategory: PhotoCategoryRoute | undefined; // avoid double requests
 
-    errorMessage: string | undefined;
+    apiDownloadCall: Observable<ListWithData<Photo>> = this.client.getPhotosRelatedToUserUuid(
+        this.user.userId, this.filterForm.controls.photoCategory.getRawValue()!, this.photos.listInfo.nextPageIndex, defaultPageSize);
+
+    userLoadErrorMessage: string | undefined;
     isLoading: boolean = false;
-    totalLoads: number = 0;
+    resetListScroller = new EventEmitter;
+
     protected readonly isBrowser: boolean;
 
     constructor(protected client: ClientService, protected categoryPipe: PhotoCategoryPipe,
@@ -75,63 +79,22 @@ export class UserPhotoListingComponent {
                 this.client.getUserByEitherLookup(username, uuid).subscribe({
                     error: error => {
                         const apiError: RefreshApiError | undefined = error.error?.error;
-                        this.errorMessage = apiError == null ? error.message : apiError.message;
+                        this.userLoadErrorMessage = apiError == null ? error.message : apiError.message;
+                        this.cd.detectChanges();
                     },
                     next: user => {
                         this.user = user;
-                        this.initList();
                         this.cd.detectChanges();
                         
                         this.filterForm.controls.photoCategory.valueChanges.subscribe(value => {
                             // TODO find proper fix for duplicate emits
                             if (value !== null && value !== this.currentCategory) {
                                 this.currentCategory = value;
-                                this.initList();
+                                this.reset();
                             }
                         });
                     }
                 });
-            }
-        });
-    }
-
-    initList() {
-        this.currentList = {
-            data: [],
-            listInfo: defaultListInfo,
-        };
-        this.loadNextPage();
-        this.totalLoads = 1;
-        this.cd.detectChanges();
-    }
-
-    loadNextPage() {
-        if (!this.user) return;
-
-        const category: PhotoCategoryRoute = this.filterForm.controls.photoCategory.getRawValue()!;
-
-        // TODO consider whether 2 for previews is enough or not.
-        // Depending on how wide the user's window is, the photos will automatically scale
-        // in a way where 2 photos will cause the photo panel to be either longer or shorter than the level panel.
-        let count: number = this.isPreview ? 2 : defaultPageSize;
-        let skip: number = this.isPreview ? 0 : this.currentList.listInfo.nextPageIndex;
-        this.isLoading = true;
-        
-        // TODO re-implement caching, but in ClientService instead to make it easier to manage + more effective
-        this.client.getPhotosRelatedToUserUuid(this.user.userId, category, skip, count).subscribe({
-            error: error => {
-                const apiError: RefreshApiError | undefined = error.error?.error;
-                this.errorMessage = apiError == null ? error.message : apiError.message;
-                
-                this.isLoading = false;
-                this.cd.detectChanges();
-            },
-            next: photoPage => {
-                this.currentList.data = this.currentList.data.concat(photoPage.data);
-                this.currentList.listInfo = photoPage.listInfo;
-                
-                this.isLoading = false;
-                this.cd.detectChanges();
             }
         });
     }
@@ -141,13 +104,18 @@ export class UserPhotoListingComponent {
         // whose ID doesn't match the deleted one.
         let newCurrentList: Photo[] = [];
 
-        for (let photo of this.currentList.data) {
+        for (let photo of this.photos.data) {
         if (photo.photoId !== id) newCurrentList.push(photo);
         }
 
-        this.currentList.data = newCurrentList;
-        this.currentList.listInfo.totalItems--;
-        this.currentList.listInfo.nextPageIndex--;
+        this.photos.data = newCurrentList;
+        this.photos.listInfo.totalItems--;
+        this.photos.listInfo.nextPageIndex--;
+        this.cd.detectChanges();
+    }
+
+    reset() {
+        this.resetListScroller.emit();
         this.cd.detectChanges();
     }
 
