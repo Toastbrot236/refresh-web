@@ -3,6 +3,8 @@ import { ContainerComponent } from './container.component';
 import { DividerComponent } from './divider.component';
 import { RouterLink } from '@angular/router';
 import { PaneTitleComponent } from './text/pane-title.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faExternalLink } from '@fortawesome/free-solid-svg-icons';
 
 @Component({
     selector: 'app-preview-panel',
@@ -10,7 +12,8 @@ import { PaneTitleComponent } from './text/pane-title.component';
     ContainerComponent,
     DividerComponent,
     RouterLink,
-    PaneTitleComponent
+    PaneTitleComponent,
+    FaIconComponent
 ],
     template: `
         <app-container class="w-full">
@@ -18,6 +21,7 @@ import { PaneTitleComponent } from './text/pane-title.component';
                 <app-pane-title>
                     @if (route) {
                         <a class="text-link hover:text-link-hover hover:underline" [routerLink]="route">
+                            <fa-icon [icon]="faExternalLink" />
                             {{ title }}
                         </a>
                     }
@@ -40,4 +44,6 @@ import { PaneTitleComponent } from './text/pane-title.component';
 export class PreviewPanelComponent {
     @Input({required: true}) title: string = "Some Title";
     @Input() route: string | undefined; // if set, make title a hyperlink
+
+    protected readonly faExternalLink = faExternalLink;
 }
