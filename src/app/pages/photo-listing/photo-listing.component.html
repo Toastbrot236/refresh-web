@@ -2,11 +2,11 @@
 
 @if (photos) {
   <app-responsive-grid>
-    @for (photo of this.photos; track photo.photoId) {
+    @for (photo of this.photos.data; track photo.photoId) {
       <app-container [padding]=false>
         <app-photo [photo]="photo" [link]="true" (deleted)="removePhoto(photo.photoId)" />
       </app-container>
     }
   </app-responsive-grid>
 }
-<app-infinite-scroller [isLoading]="this.isLoading" [listInfo]="this.listInfo" (loadData)="loadData()"></app-infinite-scroller>
+<app-infinite-scroller [isLoading]="this.isLoading" [list]="this.photos" [parentCD]="cd" [apiDownloadCall]="apiDownloadCall" [reset]="resetListScroller" />

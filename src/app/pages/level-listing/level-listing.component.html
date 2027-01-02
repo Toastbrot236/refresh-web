@@ -3,14 +3,14 @@
   <p>{{category.description}}</p>
   @if (levels) {
     <app-responsive-grid>
-      @for (level of this.levels; track level.levelId) {
+      @for (level of this.levels.data; track level.levelId) {
         <app-container [tight]="true">
           <app-level-preview [level]="level"></app-level-preview>
         </app-container>
       }
     </app-responsive-grid>
   }
-  <app-infinite-scroller [isLoading]="this.isLoading" [listInfo]="this.listInfo" (loadData)="loadData()"></app-infinite-scroller>
+  <app-infinite-scroller [isLoading]="this.isLoading" [list]="this.levels" [parentCD]="cd" [apiDownloadCall]="apiDownloadCall" [reset]="resetListScroller" />
 }
 
 @if (category == null) {

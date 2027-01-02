@@ -1,15 +1,14 @@
-import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, EventEmitter} from '@angular/core';
 import {LevelCategory} from "../../api/types/categories/level-category";
 import {ClientService, defaultPageSize} from "../../api/client.service";
 import {ActivatedRoute, Params} from "@angular/router";
 import {PageTitleComponent} from "../../components/ui/text/page-title.component";
-
-
 import {ResponsiveGridComponent} from "../../components/ui/responsive-grid.component";
 import {Level} from "../../api/types/levels/level";
 import {LevelPreviewComponent} from "../../components/items/level-preview.component";
 import {ContainerComponent} from "../../components/ui/container.component";
-
+import { defaultListWithData, ListWithData } from '../../api/list-with-data';
+import { Observable } from 'rxjs';
 import {defaultListInfo, RefreshApiListInfo} from "../../api/refresh-api-list-info";
 import {InfiniteScrollerComponent} from "../../components/ui/infinite-scroller.component";
 import {EmbedService} from "../../services/embed.service";
@@ -26,11 +25,16 @@ import {EmbedService} from "../../services/embed.service";
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './level-listing.component.html'
 })
-export class LevelListingComponent implements OnInit, Scrollable {
+export class LevelListingComponent implements OnInit {
   category: LevelCategory | null | undefined = undefined;
-  levels: Level[] = [];
+  levels: ListWithData<Level> = defaultListWithData;
+  isLoading: boolean = true;
+  resetListScroller = new EventEmitter;
 
   private queryParams: Params = {};
+
+  apiDownloadCall: Observable<ListWithData<Level>> = this.client.getLevelsInCategory(
+    this.category!.apiRoute, this.levels.listInfo.nextPageIndex, defaultPageSize, this.queryParams);
 
   constructor(private client: ClientService, private embed: EmbedService, private route: ActivatedRoute,
     protected cd: ChangeDetectorRef
@@ -57,6 +61,7 @@ export class LevelListingComponent implements OnInit, Scrollable {
 
   setCategoryByRoute(route: string) {
     // clear out any bad state left by previous pages
+    this.isLoading = true;
     this.reset();
 
     this.client.getLevelCategories().subscribe(list => {
@@ -71,33 +76,18 @@ export class LevelListingComponent implements OnInit, Scrollable {
         this.category = null;
 
       if(this.category) {
-        this.loadData();
-        this.embed.embedLevelCategory(this.category)
+        this.embed.embedLevelCategory(this.category);
+        this.isLoading = false;
+
+        this.cd.detectChanges(); // Now get scroller to load
       } else {
         console.warn("No category found for route " + route)
       }
     });
   }
 
-  isLoading: boolean = false;
-  listInfo: RefreshApiListInfo = defaultListInfo;
-
-  loadData(): void {
-    if(!this.category) return;
-
-    this.isLoading = true;
-    this.client.getLevelsInCategory(this.category.apiRoute, this.listInfo.nextPageIndex, defaultPageSize, this.queryParams).subscribe(list => {
-      this.isLoading = false;
-
-      this.levels = this.levels.concat(list.data);
-      this.listInfo = list.listInfo;
-      this.cd.detectChanges();
-    });
-  }
-
   reset(): void {
-    this.levels = [];
-    this.isLoading = false;
-    this.listInfo = defaultListInfo;
+    this.resetListScroller.emit();
+    this.cd.detectChanges();
   }
 }

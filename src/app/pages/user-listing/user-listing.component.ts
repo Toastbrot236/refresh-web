@@ -7,8 +7,6 @@ import {ResponsiveGridComponent} from "../../components/ui/responsive-grid.compo
 import {User} from "../../api/types/users/user";
 import {UserPreviewComponent} from "../../components/items/user-preview.component";
 import {ContainerComponent} from "../../components/ui/container.component";
-
-import {defaultListInfo, RefreshApiListInfo} from "../../api/refresh-api-list-info";
 import {InfiniteScrollerComponent} from "../../components/ui/infinite-scroller.component";
 import {EmbedService} from "../../services/embed.service";
 import { defaultListWithData, ListWithData } from '../../api/list-with-data';
@@ -87,5 +85,6 @@ export class UserListingComponent implements OnInit {
 
   reset(): void {
     this.resetListScroller.emit();
+    this.cd.detectChanges();
   }
 }
