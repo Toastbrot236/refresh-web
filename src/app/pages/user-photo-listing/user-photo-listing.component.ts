@@ -18,6 +18,7 @@ import { Photo } from '../../api/types/photos/photo';
 import { defaultListInfo } from '../../api/refresh-api-list-info';
 import { InfiniteScrollerComponent } from '../../components/ui/infinite-scroller.component';
 import { FormControl, FormGroup } from '@angular/forms';
+import { ChangeSubject } from '../../helpers/change-subject';
 
 @Component({
     selector: 'app-user-photo-listing',
@@ -52,7 +53,6 @@ export class UserPhotoListingComponent {
         data: [],
         listInfo: defaultListInfo,
     };
-    currentCategory: PhotoCategoryRoute | undefined; // avoid double requests
 
     errorMessage: string | undefined;
     isLoading: boolean = false;
@@ -82,12 +82,8 @@ export class UserPhotoListingComponent {
                         this.initList();
                         this.cd.detectChanges();
                         
-                        this.filterForm.controls.photoCategory.valueChanges.subscribe(value => {
-                            // TODO find proper fix for duplicate emits
-                            if (value !== null && value !== this.currentCategory) {
-                                this.currentCategory = value;
-                                this.initList();
-                            }
+                        new ChangeSubject(() => this.filterForm.controls.photoCategory.valueChanges).asObservable().subscribe(_ => {
+                            this.initList();
                         });
                     }
                 });

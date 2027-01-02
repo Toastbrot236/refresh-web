@@ -19,6 +19,7 @@ import { InfiniteScrollerComponent } from '../../components/ui/infinite-scroller
 import { LevelCategoryPipe } from '../../pipes/level-category.pipe';
 import { FormControl, FormGroup } from '@angular/forms';
 import { DarkContainerComponent } from '../../components/ui/dark-container.component';
+import { ChangeSubject } from '../../helpers/change-subject';
 
 @Component({
     selector: 'app-user-level-listing',
@@ -54,7 +55,6 @@ export class UserLevelListingComponent {
         data: [],
         listInfo: defaultListInfo,
     };
-    currentCategory: LevelCategoryRoute | undefined; // avoid double requests
 
     errorMessage: string | undefined;
     isLoading: boolean = true;
@@ -85,12 +85,8 @@ export class UserLevelListingComponent {
                         this.initList();
                         this.cd.detectChanges();
 
-                        this.filterForm.controls.levelCategory.valueChanges.subscribe(value => {
-                            // TODO find proper fix for duplicate emits
-                            if (value !== null && value !== this.currentCategory) {
-                                this.currentCategory = value;
-                                this.initList();
-                            }
+                        new ChangeSubject(() => this.filterForm.controls.levelCategory.valueChanges).asObservable().subscribe(_ => {
+                            this.initList();
                         });
                     }
                 });

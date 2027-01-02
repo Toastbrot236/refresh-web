@@ -20,6 +20,7 @@ import { LevelLinkComponent } from '../../components/ui/text/links/level-link.co
 import { InfiniteScrollerComponent } from '../../components/ui/infinite-scroller.component';
 import { FormControl, FormGroup } from '@angular/forms';
 import { DividerComponent } from '../../components/ui/divider.component';
+import { ChangeSubject } from '../../helpers/change-subject';
 
 @Component({
     selector: 'app-level-leaderboard',
@@ -57,7 +58,6 @@ export class LevelLeaderboardComponent {
         data: [],
         listInfo: defaultListInfo,
     };
-    currentScoreType: number | undefined; // avoid double requests
 
     errorMessage: string | undefined;
     isLoading: boolean = false;
@@ -86,12 +86,8 @@ export class LevelLeaderboardComponent {
                     this.initList();
                     this.cd.detectChanges();
 
-                    this.filterForm.controls.scoreType.valueChanges.subscribe(value => {
-                        // TODO find proper fix for duplicate emits
-                        if (value !== null && value !== this.currentScoreType) {
-                            this.currentScoreType = value;
-                            this.initList();
-                        }
+                    new ChangeSubject(() => this.filterForm.controls.scoreType.valueChanges).asObservable().subscribe(_ => {
+                        this.initList();
                     });
                 }
             });
