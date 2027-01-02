@@ -140,7 +140,7 @@ export class ScorePreviewComponent {
       case 3:
         return "text-rank-bronze font-bold";
       default:
-        if(this.ownUser != null && this.score.players[0].userId == this.ownUser?.userId)
+        if(this.ownUser != null && this.score.publisher.userId === this.ownUser.userId)
           return "text-rank-own font-medium";
         return "text-rank-other";
     }
