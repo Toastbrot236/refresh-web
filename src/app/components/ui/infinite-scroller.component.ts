@@ -17,6 +17,7 @@ import { Observable } from 'rxjs';
 import { RefreshApiError } from '../../api/refresh-api-error';
 import { ButtonComponent } from './form/button.component';
 import { faRefresh } from '@fortawesome/free-solid-svg-icons';
+import { getDefaultListInfo } from '../../api/refresh-api-list-info';
 
 const debug: boolean = isDevMode() && false;
 
@@ -89,6 +90,7 @@ export class InfiniteScrollerComponent<TData> implements AfterViewInit {
   }
 
   triggerLoad(): void {
+    console.log("triggerLoad() isLoading " + this.isLoading + " endReached " + this.endReached + " total " + this.list.listInfo.totalItems + " count " + this.list.data.length);
     if(this.isLoading) return;
     if(this.endReached) return;
     if(this.list.listInfo.totalItems >= 0 && this.list.data.length >= this.list.listInfo.totalItems) return;
@@ -148,8 +150,18 @@ export class InfiniteScrollerComponent<TData> implements AfterViewInit {
 
     // Allow parent to reset our state
     this.reset.subscribe(_ => {
-      this.list = defaultListWithData;
+
+      console.log("reset received");
+      console.log("parentCD: " + this.parentCD);
+
+      // Can't just use defaultListWithData here, since we wan't to change the attributes of our given object,
+      // to make our changes visible to the parent component too.
+      this.list.data = [];
+      this.list.listInfo = getDefaultListInfo();
       this.endReached = false;
+
+      this.triggerLoad();
+
       this.cd.detectChanges();
       this.parentCD?.detectChanges();
     });

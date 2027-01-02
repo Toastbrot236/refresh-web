@@ -32,9 +32,6 @@ export class UserListingComponent implements OnInit {
 
   private queryParams: Params = {};
 
-  apiDownloadCall: Observable<ListWithData<User>> = this.client.getUsersInCategory(
-    this.category!.apiRoute, this.users.listInfo.nextPageIndex, defaultPageSize, this.queryParams);
-
   constructor(private client: ClientService, private embed: EmbedService, private route: ActivatedRoute, protected cd: ChangeDetectorRef) {
     // Start requesting category information immediately.
     this.client.getUserCategories().subscribe();
@@ -81,6 +78,13 @@ export class UserListingComponent implements OnInit {
         console.warn("No category found for route " + route)
       }
     });
+  }
+
+  getApiCallObservable() {
+    if (!this.category) return undefined;
+
+    return this.client.getUsersInCategory(this.category.apiRoute,
+      this.users.listInfo.nextPageIndex, defaultPageSize, this.queryParams);
   }
 
   reset(): void {

@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import {PageTitleComponent} from "../../components/ui/text/page-title.component";
-import {defaultListInfo, RefreshApiListInfo} from '../../api/refresh-api-list-info';
+import {getDefaultListInfo, RefreshApiListInfo} from '../../api/refresh-api-list-info';
 import {ClientService} from "../../api/client.service";
 import {EventPageComponent} from "../../components/items/event-page.component";
 import { DatePipe } from "@angular/common";
@@ -32,7 +32,7 @@ export class ActivityListingComponent {
     }
 
     isLoading: boolean = false;
-    listInfo: RefreshApiListInfo = defaultListInfo;
+    listInfo: RefreshApiListInfo = getDefaultListInfo();
 
     pagesCount: number = 0;
     pageSize: number = 20;

@@ -1,4 +1,4 @@
-import {defaultListInfo, RefreshApiListInfo} from "./refresh-api-list-info";
+import {getDefaultListInfo, RefreshApiListInfo} from "./refresh-api-list-info";
 
 export interface ListWithData<TData> {
     data: TData[];
@@ -7,5 +7,5 @@ export interface ListWithData<TData> {
 
 export const defaultListWithData: ListWithData<any> = {
     data: [],
-    listInfo: defaultListInfo,
+    listInfo: getDefaultListInfo(),
 }

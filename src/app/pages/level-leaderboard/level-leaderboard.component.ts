@@ -8,10 +8,9 @@ import { RefreshApiError } from '../../api/refresh-api-error';
 import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
 import { isPlatformBrowser } from '@angular/common';
 import { ListWithData } from '../../api/list-with-data';
-import { defaultListInfo } from '../../api/refresh-api-list-info';
+import { getDefaultListInfo } from '../../api/refresh-api-list-info';
 import { Level } from '../../api/types/levels/level';
 import { Score } from '../../api/types/levels/score';
-import { Observable } from 'rxjs';
 import { ScorePreviewComponent } from '../../components/items/score-preview.component';
 import { SlugPipe } from '../../pipes/slug.pipe';
 import { ScoreTypePipe } from '../../pipes/score-type.pipe';
@@ -54,7 +53,7 @@ export class LevelLeaderboardComponent {
 
     scores: ListWithData<Score> = {
         data: [],
-        listInfo: defaultListInfo,
+        listInfo: getDefaultListInfo(),
     };
     currentScoreType: number = 1; // avoid double requests
 
@@ -89,6 +88,7 @@ export class LevelLeaderboardComponent {
                     this.filterForm.controls.scoreType.valueChanges.subscribe(value => {
                         // TODO find proper fix for duplicate emits
                         if (value !== null && value !== this.currentScoreType) {
+                            console.log("score type '" + value + "'")
                             this.currentScoreType = value;
                             this.reset();
 
@@ -118,7 +118,7 @@ export class LevelLeaderboardComponent {
         if (!this.level) return undefined;
 
         return this.client.getScoresForLevel(
-            this.level.levelId, this.filterForm.controls.scoreType.getRawValue()!, this.scores.listInfo.nextPageIndex, defaultPageSize);
+            this.level.levelId, this.currentScoreType, this.scores.listInfo.nextPageIndex, defaultPageSize);
     }
 
     reset() {

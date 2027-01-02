@@ -50,8 +50,6 @@ export class UserLevelListingComponent {
     levels: ListWithData<Level> = defaultListWithData;
     currentCategory: LevelCategoryRoute | undefined; // avoid double requests
 
-    apiDownloadCall: Observable<ListWithData<Level>> | undefined = this.getApiCallObservable();
-
     errorMessage: string | undefined;
     isLoading: boolean = false;
     resetListScroller = new EventEmitter;
@@ -83,7 +81,7 @@ export class UserLevelListingComponent {
 
                         this.filterForm.controls.levelCategory.valueChanges.subscribe(value => {
                             // TODO find proper fix for duplicate emits
-                            if (value !== null && value !== this.currentCategory) {
+                            if (value !== null) {
                                 this.currentCategory = value;
                                 this.reset();
                             }

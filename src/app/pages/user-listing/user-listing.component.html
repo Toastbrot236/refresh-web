@@ -10,7 +10,7 @@
             }
         </app-responsive-grid>
     }
-    <app-infinite-scroller [list]="this.users" [apiDownloadCall]="apiDownloadCall" [isLoading]="isLoading" [reset]="resetListScroller" [parentCD]="cd" />
+    <app-infinite-scroller [list]="this.users" [apiDownloadCall]="getApiCallObservable()" [isLoading]="isLoading" [reset]="resetListScroller" [parentCD]="cd" />
 }
 
 @if (category == null) {

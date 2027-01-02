@@ -14,12 +14,11 @@ import { UserLinkComponent } from '../../components/ui/text/links/user-link.comp
 import { isPlatformBrowser } from '@angular/common';
 import { ListWithData } from '../../api/list-with-data';
 import { Photo } from '../../api/types/photos/photo';
-import { defaultListInfo } from '../../api/refresh-api-list-info';
+import { getDefaultListInfo } from '../../api/refresh-api-list-info';
 import { InfiniteScrollerComponent } from '../../components/ui/infinite-scroller.component';
 import { FormControl, FormGroup } from '@angular/forms';
 import { PageTitleComponent } from '../../components/ui/text/page-title.component';
 import { ContainerHeaderComponent } from '../../components/ui/container-header.component';
-import { Observable } from 'rxjs';
 
 @Component({
     selector: 'app-user-photo-listing',
@@ -50,11 +49,9 @@ export class UserPhotoListingComponent {
 
     photos: ListWithData<Photo> = {
         data: [],
-        listInfo: defaultListInfo,
+        listInfo: getDefaultListInfo(),
     };
     currentCategory: PhotoCategoryRoute | undefined; // avoid double requests
-
-    apiDownloadCall: Observable<ListWithData<Photo>> | undefined = this.getApiCallObservable();
 
     userLoadErrorMessage: string | undefined;
     isLoading: boolean = false;

@@ -8,8 +8,6 @@ import {Level} from "../../api/types/levels/level";
 import {LevelPreviewComponent} from "../../components/items/level-preview.component";
 import {ContainerComponent} from "../../components/ui/container.component";
 import { defaultListWithData, ListWithData } from '../../api/list-with-data';
-import { Observable } from 'rxjs';
-import {defaultListInfo, RefreshApiListInfo} from "../../api/refresh-api-list-info";
 import {InfiniteScrollerComponent} from "../../components/ui/infinite-scroller.component";
 import {EmbedService} from "../../services/embed.service";
 
@@ -32,9 +30,6 @@ export class LevelListingComponent implements OnInit {
   resetListScroller = new EventEmitter;
 
   private queryParams: Params = {};
-
-  apiDownloadCall: Observable<ListWithData<Level>> | undefined = this.category ? this.client.getLevelsInCategory(
-    this.category.apiRoute, this.levels.listInfo.nextPageIndex, defaultPageSize, this.queryParams) : undefined;
 
   constructor(private client: ClientService, private embed: EmbedService, private route: ActivatedRoute,
     protected cd: ChangeDetectorRef
@@ -92,8 +87,8 @@ export class LevelListingComponent implements OnInit {
   getApiCallObservable() {
     if (!this.category) return undefined;
 
-    return this.client.getLevelsInCategory(
-      this.category.apiRoute, this.levels.listInfo.nextPageIndex, defaultPageSize, this.queryParams);
+    return this.client.getLevelsInCategory(this.category.apiRoute,
+      this.levels.listInfo.nextPageIndex, defaultPageSize, this.queryParams);
   }
 
   reset(): void {

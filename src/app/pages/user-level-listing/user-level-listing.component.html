@@ -29,5 +29,5 @@
         }
     </app-responsive-grid>
 
-    <app-infinite-scroller [isLoading]="this.isLoading" [list]="this.levels" [parentCD]="cd" [apiDownloadCall]="apiDownloadCall" [reset]="resetListScroller" />
+    <app-infinite-scroller [isLoading]="this.isLoading" [list]="this.levels" [parentCD]="cd" [apiDownloadCall]="getApiCallObservable()" [reset]="resetListScroller" />
 }
