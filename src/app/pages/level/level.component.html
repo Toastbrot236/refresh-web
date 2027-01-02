@@ -61,19 +61,49 @@
   </app-fancy-header>
 
   <app-two-pane-layout>
-      <app-container class="w-full">
-          <app-level-leaderboard [isPreview]="true" />
-      </app-container>
-      <app-container class="w-full">
-          <app-pane-title>
-              <a [routerLink]="'/level/' + level.levelId + '/' + (level.title | slug) + '/activity'">
-                  Recent Activity
-              </a>
-          </app-pane-title>
-          <app-divider></app-divider>
-          @if(activityPage) {
-              <app-event-page [page]="activityPage" [compact]="true"></app-event-page>
+    <app-preview-panel title="Levels" [route]="'/level/' + level.levelId + '/' + (level.title | slug) + '/leaderboard'">
+      <ng-container rightOfTitle>
+        <div class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
+          @if (scores.listInfo.totalItems > 0) {
+            <span class="content-center text-sm italic text-gentle text-base">
+              ({{scores.listInfo.totalItems}} in total)
+            </span>
           }
-      </app-container>
+
+          <app-dropdown-radio-button-group ctrlName="scoreType" [buttonValues]="[
+              0, 1, 2, 3, 4
+            ]" [textPipe]="scoreTypePipe" [form]="form">
+          </app-dropdown-radio-button-group>
+        </div>
+      </ng-container>
+
+      <ng-container content>
+        @if (scoreLoadErrorMessage) {
+          <p>Failed to download scores: {{ scoreLoadErrorMessage }}</p>
+        }
+        @else if (scores.listInfo.totalItems < 0) {
+          <p>Loading...</p>
+        }
+        @else if (scores.listInfo.totalItems === 0) {
+          <p>No scores for this player mode yet!</p>
+        }
+        @else {
+          @for (score of scores.data; track score.scoreId) {
+            <div class="py-1">
+              <app-score-preview [score]="score" (deleted)="removeScore(score.scoreId)" />
+            </div>
+            <app-divider />
+          }
+        }
+      </ng-container>
+    </app-preview-panel>
+
+    <app-preview-panel title="Recent Activity" [route]="'/level/' + level.levelId + '/' + (level.title | slug) + '/activity'">
+      <ng-container content>
+        @if(activityPage) {
+          <app-event-page [page]="activityPage" [compact]="true" />
+        }
+      </ng-container>
+    </app-preview-panel>
   </app-two-pane-layout>
 }

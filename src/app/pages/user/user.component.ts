@@ -33,6 +33,7 @@ import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-
 import { LevelCategoryPipe } from '../../pipes/level-category.pipe';
 import { DarkContainerComponent } from '../../components/ui/dark-container.component';
 import { LevelPreviewComponent } from '../../components/items/level-preview.component';
+import {PhotoComponent} from "../../components/items/photo.component";
 
 @Component({
     selector: 'app-user',
@@ -48,7 +49,7 @@ import { LevelPreviewComponent } from '../../components/items/level-preview.comp
     TwoPaneLayoutComponent,
     ContainerComponent,
     UserRoleComponent,
-    UserPhotoListingComponent,
+    PhotoComponent,
     PreviewPanelComponent,
     DropdownRadioButtonComponent,
     DarkContainerComponent,
@@ -76,8 +77,8 @@ export class UserComponent {
     photoCategory: new FormControl(PhotoCategoryRoute.ByUser),
   });
 
-  previousLevelRoute: LevelCategoryRoute = LevelCategoryRoute.ByUser;
-  previousPhotoRoute: PhotoCategoryRoute = PhotoCategoryRoute.ByUser;
+  currentLevelRoute: LevelCategoryRoute = LevelCategoryRoute.ByUser;
+  currentPhotoRoute: PhotoCategoryRoute = PhotoCategoryRoute.ByUser;
 
   levelLoadErrorMessage: string | undefined;
   photoLoadErrorMessage: string | undefined;
@@ -98,6 +99,23 @@ export class UserComponent {
         this.user = user;
         this.relations = user.ownRelations;
         this.cd.detectChanges();
+
+        this.loadLevels();
+        this.loadPhotos();
+
+        this.form.controls.levelCategory.valueChanges.subscribe(value => {
+          if (value !== null && value !== this.currentLevelRoute) {
+            this.currentLevelRoute = value;
+            this.loadLevels();
+          }
+        });
+
+        this.form.controls.photoCategory.valueChanges.subscribe(value => {
+          if (value !== null && value !== this.currentPhotoRoute) {
+            this.currentPhotoRoute = value;
+            this.loadPhotos();
+          }
+        });
       });
 
       this.auth.user.subscribe(ownUser => {
@@ -123,6 +141,7 @@ export class UserComponent {
       },
       next: response => {
           this.levels = response;
+          this.levelLoadErrorMessage = undefined;
 
           this.cd.detectChanges();
       }
@@ -146,10 +165,24 @@ export class UserComponent {
       },
       next: response => {
           this.photos = response;
+          this.photoLoadErrorMessage = undefined;
 
           this.cd.detectChanges();
       }
     });
+  }
+
+  removePhoto(id: number) {
+    let newArray: Photo[] = [];
+
+    for (let photo of this.photos.data) {
+      if (photo.photoId !== id) newArray.push(photo);
+    }
+
+    this.photos.data = newArray;
+    this.photos.listInfo.totalItems--;
+    this.photos.listInfo.nextPageIndex--;
+    this.cd.detectChanges();
   }
 
   protected readonly levelCategoryRoutes = LevelCategoryRoute;

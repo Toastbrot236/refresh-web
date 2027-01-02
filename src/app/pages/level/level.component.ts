@@ -15,12 +15,12 @@ import {LayoutService} from "../../services/layout.service";
 import {DateComponent} from "../../components/ui/info/date.component";
 import {TwoPaneLayoutComponent} from "../../components/ui/layouts/two-pane-layout.component";
 import {ContainerComponent} from "../../components/ui/container.component";
-
+import { defaultListWithData, ListWithData } from '../../api/list-with-data';
 import {DividerComponent} from "../../components/ui/divider.component";
 import {PaneTitleComponent} from "../../components/ui/text/pane-title.component";
 import {EventPageComponent} from "../../components/items/event-page.component";
 import {ActivityPage} from "../../api/types/activity/activity-page";
-
+import { FormControl, FormGroup } from '@angular/forms';
 import {AuthenticationService} from "../../api/authentication.service";
 import { ExtendedUser } from '../../api/types/users/extended-user';
 import { FancyHeaderLevelButtonsComponent } from '../../components/ui/layouts/fancy-header-level-buttons.component';
@@ -32,6 +32,10 @@ import { ScoreTypePipe } from '../../pipes/score-type.pipe';
 import { BannerService } from '../../banners/banner.service';
 import { RefreshApiError } from '../../api/refresh-api-error';
 import { LevelLeaderboardComponent } from '../level-leaderboard/level-leaderboard.component';
+import { Score } from '../../api/types/levels/score';
+import { ScorePreviewComponent } from '../../components/items/score-preview.component';
+import { DropdownRadioButtonComponent } from '../../components/ui/form/dropdown-radio-button-group.component';
+import { PreviewPanelComponent } from '../../components/ui/preview-panel.component';
 
 
 @Component({
@@ -57,6 +61,9 @@ import { LevelLeaderboardComponent } from '../level-leaderboard/level-leaderboar
     LargerLabelComponent,
     TooltipComponent,
     LevelLeaderboardComponent,
+    ScorePreviewComponent,
+    DropdownRadioButtonComponent,
+    PreviewPanelComponent
 ],
     providers: [
         SlugPipe,
@@ -67,7 +74,16 @@ import { LevelLeaderboardComponent } from '../level-leaderboard/level-leaderboar
 })
 export class LevelComponent {
   level: Level | undefined | null;
+
   activityPage: ActivityPage | undefined;
+  scores: ListWithData<Score> = defaultListWithData;
+
+  form = new FormGroup({
+    scoreType: new FormControl(1),
+  });
+
+  currentScoreType: number = 1;
+  scoreLoadErrorMessage: string | undefined;
   
   protected readonly isBrowser: boolean;
   protected isMobile: boolean = false;
@@ -125,5 +141,45 @@ export class LevelComponent {
         this.cd.detectChanges();
       }
     });
+
+    this.loadScores();
+    this.form.controls.scoreType.valueChanges.subscribe(value => {
+      if (value !== null && value !== this.currentScoreType) {
+        this.currentScoreType = value;
+        this.loadScores();
+      }
+    });
+  }
+
+  loadScores() {
+    if (!this.level) return;
+    const scoreType: number = this.form.controls.scoreType.getRawValue()!;
+
+    this.client.getScoresForLevel(this.level.levelId, scoreType, 0, 10).subscribe({
+      error: error => {
+        const apiError: RefreshApiError | undefined = error.error?.error;
+        this.scoreLoadErrorMessage = apiError == null ? error.message : apiError.message;
+
+        this.cd.detectChanges();
+      },
+      next: page => {
+        this.scores = page;
+        this.scoreLoadErrorMessage = undefined;
+
+        this.cd.detectChanges();
+      }
+    });
+  }
+
+  removeScore(uuid: string) {
+    let newCurrentList: Score[] = [];
+    for (let score of this.scores.data) {
+        if (score.scoreId !== uuid) newCurrentList.push(score);
+    }
+
+    this.scores.data = newCurrentList;
+    this.scores.listInfo.totalItems--;
+    this.scores.listInfo.nextPageIndex--;
+    this.cd.detectChanges();
   }
 }

@@ -23,7 +23,7 @@
     </app-fancy-header>
 
     <app-two-pane-layout>
-        <app-preview-panel title="Levels">
+        <app-preview-panel title="Levels" [route]="'/user/' + user.username + '/levels'">
             <ng-container rightOfTitle>
                 <div class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
                     @if (levels.listInfo.totalItems > 0) {
@@ -60,7 +60,7 @@
             </ng-container>
         </app-preview-panel>
 
-        <app-preview-panel title="Levels" [route]="'/user/' + user.username + '/photos'">
+        <app-preview-panel title="Photos" [route]="'/user/' + user.username + '/photos'">
             <ng-container rightOfTitle>
                 <div class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
                     @if (photos.listInfo.totalItems > 0) {
@@ -78,17 +78,17 @@
             </ng-container>
 
             <ng-container content>
-                @if (levelLoadErrorMessage) {
-                    <p>Failed to download levels: {{ levelLoadErrorMessage }}</p>
+                @if (photoLoadErrorMessage) {
+                    <p>Failed to download photos: {{ photoLoadErrorMessage }}</p>
                 }
-                @else if (levels.listInfo.totalItems < 0) {
+                @else if (photos.listInfo.totalItems < 0) {
                     <p>Loading...</p>
                 }
-                @else if (levels.listInfo.totalItems === 0) {
-                    <p>No levels of this category yet!</p>
+                @else if (photos.listInfo.totalItems === 0) {
+                    <p>No photos of this category yet!</p>
                 }
                 @else {
-                    @for (level of levels.data; track level.levelId) {
+                    @for (photo of photos.data; track photo.photoId) {
                         <app-dark-container>
                             <app-photo [photo]="photo" [link]="true" (deleted)="removePhoto(photo.photoId)" />
                         </app-dark-container>
