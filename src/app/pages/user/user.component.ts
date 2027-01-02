@@ -15,12 +15,9 @@ import { FancyHeaderUserButtonsComponent } from "../../components/ui/layouts/fan
 import { ExtendedUser } from '../../api/types/users/extended-user';
 import { AuthenticationService } from '../../api/authentication.service';
 import { TwoPaneLayoutComponent } from "../../components/ui/layouts/two-pane-layout.component";
-import { ContainerComponent } from "../../components/ui/container.component";
 import { BannerService } from '../../banners/banner.service';
 import { UserRoleComponent } from "../../components/ui/info/user-role.component";
 import { PhotoCategoryPipe } from '../../pipes/photo-category.pipe';
-import { UserLevelListingComponent } from '../user-level-listing/user-level-listing.component';
-import { UserPhotoListingComponent } from '../user-photo-listing/user-photo-listing.component';
 import { FormControl, FormGroup } from '@angular/forms';
 import { LevelCategoryRoute } from '../../api/types/levels/level-category-route';
 import { PhotoCategoryRoute } from '../../api/types/photos/photo-category-route';
@@ -47,7 +44,6 @@ import {PhotoComponent} from "../../components/items/photo.component";
     UserStatisticsComponent,
     FancyHeaderUserButtonsComponent,
     TwoPaneLayoutComponent,
-    ContainerComponent,
     UserRoleComponent,
     PhotoComponent,
     PreviewPanelComponent,
