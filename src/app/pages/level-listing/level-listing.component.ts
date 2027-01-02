@@ -33,8 +33,8 @@ export class LevelListingComponent implements OnInit {
 
   private queryParams: Params = {};
 
-  apiDownloadCall: Observable<ListWithData<Level>> = this.client.getLevelsInCategory(
-    this.category!.apiRoute, this.levels.listInfo.nextPageIndex, defaultPageSize, this.queryParams);
+  apiDownloadCall: Observable<ListWithData<Level>> | undefined = this.category ? this.client.getLevelsInCategory(
+    this.category.apiRoute, this.levels.listInfo.nextPageIndex, defaultPageSize, this.queryParams) : undefined;
 
   constructor(private client: ClientService, private embed: EmbedService, private route: ActivatedRoute,
     protected cd: ChangeDetectorRef
@@ -56,6 +56,8 @@ export class LevelListingComponent implements OnInit {
         this.queryParams = params;
         this.setCategoryByRoute(route);
       });
+
+      this.cd.detectChanges();
     })
   }
 
@@ -79,11 +81,19 @@ export class LevelListingComponent implements OnInit {
         this.embed.embedLevelCategory(this.category);
         this.isLoading = false;
 
+        this.reset();
         this.cd.detectChanges(); // Now get scroller to load
       } else {
         console.warn("No category found for route " + route)
       }
     });
+  }
+
+  getApiCallObservable() {
+    if (!this.category) return undefined;
+
+    return this.client.getLevelsInCategory(
+      this.category.apiRoute, this.levels.listInfo.nextPageIndex, defaultPageSize, this.queryParams);
   }
 
   reset(): void {

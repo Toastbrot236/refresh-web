@@ -1,31 +1,33 @@
 import { Component, ChangeDetectionStrategy, Input } from '@angular/core';
 import { ContainerComponent } from './container.component';
-import { PageTitleComponent } from './text/page-title.component';
 import { DividerComponent } from './divider.component';
 import { RouterLink } from '@angular/router';
+import { PaneTitleComponent } from './text/pane-title.component';
 
 @Component({
     selector: 'app-preview-panel',
     imports: [
     ContainerComponent,
-    PageTitleComponent,
     DividerComponent,
-    RouterLink
+    RouterLink,
+    PaneTitleComponent
 ],
     template: `
         <app-container class="w-full">
-            <app-page-title>
-                @if (route) {
-                    <a [routerLink]="route">
-                        {{ title }}
-                    </a>
-                }
-                @else {
-                    <p>{{ title }}</p>
-                }
-            </app-page-title>
+            <div class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
+                <app-pane-title>
+                    @if (route) {
+                        <a class="text-link hover:text-link-hover hover:underline" [routerLink]="route">
+                            {{ title }}
+                        </a>
+                    }
+                    @else {
+                        <p>{{ title }}</p>
+                    }
+                </app-pane-title>
 
-            <ng-content select="[rightOfTitle]" />
+                <ng-content select="[rightOfTitle]" />
+            </div>
 
             <app-divider />
 

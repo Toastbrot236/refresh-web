@@ -24,10 +24,8 @@ import { Observable } from 'rxjs';
 export class PhotoListingComponent {
   protected photos: ListWithData<Photo> = defaultListWithData;
 
-  isLoading: boolean = true;
+  isLoading: boolean = false;
   resetListScroller = new EventEmitter;
-
-  apiDownloadCall: Observable<ListWithData<Photo>> = this.client.getPhotos(this.photos.listInfo.nextPageIndex, defaultPageSize);
 
   constructor(private client: ClientService, protected cd: ChangeDetectorRef) {
 
@@ -46,6 +44,10 @@ export class PhotoListingComponent {
     this.photos.listInfo.totalItems--;
     this.photos.listInfo.nextPageIndex--;
     this.cd.detectChanges();
+  }
+
+  getApiCallObservable() {
+    return this.client.getPhotos(this.photos.listInfo.nextPageIndex, defaultPageSize);
   }
 
   reset(): void {

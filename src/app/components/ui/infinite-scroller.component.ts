@@ -29,7 +29,7 @@ const debug: boolean = isDevMode() && false;
         <p class="text-gentle">{{ downloadingMessage }}</p>
       }
       @else if (endReached) {
-        <p class="text-gentle">{{ endReached }}</p>
+        <p class="text-gentle mt-6 ml-8">{{ endReachedMessage }}</p>
       }
       @else if (downloadErrorMessage) {
         <div>
@@ -40,9 +40,9 @@ const debug: boolean = isDevMode() && false;
 
       @if (debug) {
         <div>
-          <p>next page index: {{this.nextPageIndex}}</p>
-          <p>total items: {{this.totalItems}}</p>
-          <p>downloaded items: {{this.items.length}}</p>
+          <p>next page index: {{this.list.listInfo.nextPageIndex}}</p>
+          <p>total items: {{this.list.listInfo.totalItems}}</p>
+          <p>downloaded items: {{this.list.data.length}}</p>
           <p>loading: {{this.isLoading}}</p>
         </div>
       }
@@ -66,10 +66,6 @@ export class InfiniteScrollerComponent<TData> implements AfterViewInit {
   @Input() isLoading: boolean = false;
 
   @Input() reset = new EventEmitter;
-
-  nextPageIndex: number = this.pageSize + 1;
-  totalItems: number = 0;
-  items: TData[] = [];
   endReached: boolean = false;
   
   // Allow pages to override these if wanted, use generic fallback messages
@@ -80,13 +76,7 @@ export class InfiniteScrollerComponent<TData> implements AfterViewInit {
   // If not null, show this and retry button, and assume we've hit an error
   downloadErrorMessage: string | undefined;
 
-  @Input({required: true}) set list(list: ListWithData<TData>) {
-    if(!list) return;
-
-    this.nextPageIndex = list.listInfo.nextPageIndex;
-    this.totalItems = list.listInfo.totalItems;
-    this.items = list.data;
-  }
+  @Input({required: true}) list: ListWithData<TData> = null!;
 
   @Input() apiDownloadCall: Observable<ListWithData<TData>> | undefined;
   @Input() parentCD: ChangeDetectorRef | undefined;
@@ -101,6 +91,7 @@ export class InfiniteScrollerComponent<TData> implements AfterViewInit {
   triggerLoad(): void {
     if(this.isLoading) return;
     if(this.endReached) return;
+    if(this.list.listInfo.totalItems >= 0 && this.list.data.length >= this.list.listInfo.totalItems) return;
 
     // Only continue automatic downloads once the user clicks Retry
     if(this.downloadErrorMessage) return;
@@ -122,14 +113,14 @@ export class InfiniteScrollerComponent<TData> implements AfterViewInit {
           this.cd.detectChanges();
         },
         next: response => {
-          this.items = this.items.concat(response.data);
-          this.totalItems = response.listInfo.totalItems;
-          this.nextPageIndex = response.listInfo.nextPageIndex;
+          this.list.data = this.list.data.concat(response.data);
+          this.list.listInfo.totalItems = response.listInfo.totalItems;
+          this.list.listInfo.nextPageIndex = response.listInfo.nextPageIndex;
           this.onDownloadSuccess.emit();
 
           // If the response's nextPageIndex wasn't set, or we now have as many downloaded items as totalItems
           // (because we assume totalItems to always be set in responses), then assume we've downloaded all items.
-          this.endReached = response.listInfo.nextPageIndex <= 0 || this.items.length >= this.totalItems;
+          this.endReached = response.listInfo.nextPageIndex <= 0 || this.list.data.length >= this.list.listInfo.totalItems;
           this.isLoading = false;
           this.cd.detectChanges();
           this.parentCD?.detectChanges(); // incase list changed
@@ -162,6 +153,8 @@ export class InfiniteScrollerComponent<TData> implements AfterViewInit {
       this.cd.detectChanges();
       this.parentCD?.detectChanges();
     });
+
+    this.triggerLoad();
   }
 
   protected readonly debug: boolean = debug;

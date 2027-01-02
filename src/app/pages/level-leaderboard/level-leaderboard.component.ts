@@ -53,10 +53,7 @@ export class LevelLeaderboardComponent {
         data: [],
         listInfo: defaultListInfo,
     };
-    currentScoreType: number | undefined; // avoid double requests
-
-    apiDownloadCall: Observable<ListWithData<Score>> = this.client.getScoresForLevel(
-        this.level.levelId, this.filterForm.controls.scoreType.getRawValue()!, this.scores.listInfo.nextPageIndex, defaultPageSize);
+    currentScoreType: number = 1; // avoid double requests
 
     levelLoadErrorMessage: string | undefined;
     isLoading: boolean = false;
@@ -91,6 +88,8 @@ export class LevelLeaderboardComponent {
                         if (value !== null && value !== this.currentScoreType) {
                             this.currentScoreType = value;
                             this.reset();
+
+                            this.cd.detectChanges();
                         }
                     });
                 }
@@ -110,6 +109,13 @@ export class LevelLeaderboardComponent {
         this.scores.listInfo.totalItems--;
         this.scores.listInfo.nextPageIndex--;
         this.cd.detectChanges();
+    }
+
+    getApiCallObservable() {
+        if (!this.level) return undefined;
+
+        return this.client.getScoresForLevel(
+            this.level.levelId, this.filterForm.controls.scoreType.getRawValue()!, this.scores.listInfo.nextPageIndex, defaultPageSize);
     }
 
     reset() {

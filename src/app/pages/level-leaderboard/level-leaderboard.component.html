@@ -8,15 +8,20 @@
 }
 @else {
     <app-container-header>
-        <div class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
+        <div class="flex flex-row flex-grow flex-wrap justify-start content-center gap-x-4 gap-y-1">
             <app-page-title [title]="'Leaderboard for ' + (level.isAdventure ? 'adventure' : 'level')" />
             <app-level-link class="content-center" [level]="level" />
+            @if (scores.listInfo.totalItems > 0) {
+                <span class="content-center text-sm italic text-gentle text-base">
+                    ({{scores.listInfo.totalItems}} in total)
+                </span>
+            }
         </div>
-        <div class="flex flex-row flex-grow flex-wrap justify-between gap-x-2 gap-y-1">
-            <p>Player mode:</p>
+        <div class="flex flex-row flex-grow flex-wrap justify-start content-center gap-x-4 gap-y-1 mt-2">
+            <p class="flex flex-row content-center text-2xl">Player mode:</p>
 
             <app-dropdown-radio-button-group ctrlName="scoreType" [buttonValues]="[
-                    0, 1, 2, 3, 4, 5
+                    0, 1, 2, 3, 4
                 ]" [textPipe]="scoreTypePipe" [form]="filterForm">
             </app-dropdown-radio-button-group>
         </div>
@@ -30,5 +35,5 @@
         }
     </app-responsive-grid>
 
-    <app-infinite-scroller [isLoading]="this.isLoading" [list]="this.scores" [parentCD]="cd" [apiDownloadCall]="apiDownloadCall" [reset]="resetListScroller" />
+    <app-infinite-scroller [isLoading]="this.isLoading" [list]="this.scores" [parentCD]="cd" [apiDownloadCall]="getApiCallObservable()" [reset]="resetListScroller" />
 }
