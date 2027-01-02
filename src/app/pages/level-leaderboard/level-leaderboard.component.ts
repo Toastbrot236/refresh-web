@@ -20,6 +20,7 @@ import { InfiniteScrollerComponent } from '../../components/ui/infinite-scroller
 import { FormControl, FormGroup } from '@angular/forms';
 import { PageTitleComponent } from '../../components/ui/text/page-title.component';
 import { ContainerHeaderComponent } from '../../components/ui/container-header.component';
+import { PluralPipe } from '../../pipes/plural.pipe';
 
 @Component({
     selector: 'app-level-leaderboard',
@@ -31,11 +32,13 @@ import { ContainerHeaderComponent } from '../../components/ui/container-header.c
     LevelLinkComponent,
     InfiniteScrollerComponent,
     PageTitleComponent,
-    ContainerHeaderComponent
+    ContainerHeaderComponent,
+    PluralPipe,
 ],
     providers: [
         SlugPipe,
-        ScoreTypePipe
+        ScoreTypePipe,
+        PluralPipe,
     ],
     templateUrl: './level-leaderboard.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,

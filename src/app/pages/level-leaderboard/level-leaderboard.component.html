@@ -10,10 +10,10 @@
     <app-container-header>
         <div class="flex flex-row flex-grow flex-wrap justify-start content-center gap-x-4 gap-y-1">
             <app-page-title [title]="'Leaderboard for ' + (level.isAdventure ? 'adventure' : 'level')" />
-            <app-level-link class="content-center" [level]="level" />
+            <app-level-link class="content-center text-xl" [level]="level" />
             @if (scores.listInfo.totalItems > 0) {
                 <span class="content-center text-sm italic text-gentle text-base">
-                    ({{scores.listInfo.totalItems}} in total)
+                    ({{'high-score' | plural: scores.listInfo.totalItems}} in total)
                 </span>
             }
         </div>

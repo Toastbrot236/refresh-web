@@ -54,8 +54,7 @@ export class UserPhotoListingComponent {
     };
     currentCategory: PhotoCategoryRoute | undefined; // avoid double requests
 
-    apiDownloadCall: Observable<ListWithData<Photo>> = this.client.getPhotosRelatedToUserUuid(
-        this.user.userId, this.filterForm.controls.photoCategory.getRawValue()!, this.photos.listInfo.nextPageIndex, defaultPageSize);
+    apiDownloadCall: Observable<ListWithData<Photo>> | undefined = this.getApiCallObservable();
 
     userLoadErrorMessage: string | undefined;
     isLoading: boolean = false;
@@ -112,6 +111,13 @@ export class UserPhotoListingComponent {
         this.photos.listInfo.totalItems--;
         this.photos.listInfo.nextPageIndex--;
         this.cd.detectChanges();
+    }
+
+    getApiCallObservable() {
+        if (!this.user) return undefined;
+
+        return this.client.getPhotosRelatedToUserUuid(this.user.userId,
+            this.filterForm.controls.photoCategory.getRawValue()!, this.photos.listInfo.nextPageIndex, defaultPageSize);
     }
 
     reset() {

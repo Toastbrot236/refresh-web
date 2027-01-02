@@ -50,8 +50,7 @@ export class UserLevelListingComponent {
     levels: ListWithData<Level> = defaultListWithData;
     currentCategory: LevelCategoryRoute | undefined; // avoid double requests
 
-    apiDownloadCall: Observable<ListWithData<Level>> = this.client.getLevelsInCategory(
-        this.filterForm.controls.levelCategory.getRawValue()!, this.levels.listInfo.nextPageIndex, defaultPageSize, {u: this.user.username})
+    apiDownloadCall: Observable<ListWithData<Level>> | undefined = this.getApiCallObservable();
 
     errorMessage: string | undefined;
     isLoading: boolean = false;
@@ -93,6 +92,13 @@ export class UserLevelListingComponent {
                 });
             }
         });
+    }
+
+    getApiCallObservable() {
+        if (!this.user) return undefined;
+
+        return this.client.getLevelsInCategory(this.filterForm.controls.levelCategory.getRawValue()!,
+            this.levels.listInfo.nextPageIndex, defaultPageSize, {u: this.user.username});
     }
 
     reset() {
